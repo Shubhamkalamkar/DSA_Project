@@ -1,0 +1,153 @@
+rules_version = '2';
+
+// AlgoVista Firestore Security Rules (default-deny).
+// Roles and entitlements MUST come from verified Firebase Auth custom claims
+// — never trust client-supplied role or subscription fields.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && request.auth.token.role == role;
+    }
+
+    function isContentManager() {
+      return hasRole('super_admin') || hasRole('content_admin');
+    }
+
+    function isContentAuthor() {
+      return isContentManager() || hasRole('content_editor') || hasRole('reviewer');
+    }
+
+    function isValidContentStatus(status) {
+      return status in ['draft', 'in_review', 'approved', 'published', 'unpublished', 'archived'];
+    }
+
+    function canPublishOrStatus(status) {
+      return isValidContentStatus(status)
+        && (status != 'published' || isContentManager());
+    }
+
+    // Publicly readable when published; content authors manage drafts, managers publish
+    match /categories/{categoryId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentManager()
+        && isValidContentStatus(request.resource.data.status);
+    }
+
+    match /courses/{courseId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow create, update: if isContentAuthor()
+        && canPublishOrStatus(request.resource.data.status);
+      allow delete: if hasRole('super_admin');
+
+      match /modules/{moduleId} {
+        allow read: if resource.data.status == 'published' || isContentAuthor();
+        allow write: if isContentAuthor()
+          && canPublishOrStatus(request.resource.data.status);
+      }
+    }
+
+    match /modules/{moduleId}/topics/{topicId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentAuthor()
+        && canPublishOrStatus(request.resource.data.status);
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentAuthor()
+        && canPublishOrStatus(request.resource.data.status);
+    }
+
+    match /visualizations/{visualizationId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentAuthor()
+        && canPublishOrStatus(request.resource.data.status);
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentAuthor()
+        && canPublishOrStatus(request.resource.data.status);
+    }
+
+    match /questions/{questionId} {
+      allow read: if isSignedIn();
+      allow write: if isContentAuthor()
+        && !('correctAnswer' in request.resource.data)
+        && !('answerKey' in request.resource.data);
+    }
+
+    match /quizAnswerKeys/{quizId} {
+      allow read: if false;
+      allow write: if isContentManager();
+    }
+
+    match /quizAttempts/{attemptId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /problems/{problemId} {
+      allow read: if resource.data.status == 'published' || isContentAuthor();
+      allow write: if isContentAuthor()
+        && !('hiddenTestCases' in request.resource.data)
+        && canPublishOrStatus(request.resource.data.status);
+    }
+
+    match /hiddenTestCases/{problemId} {
+      allow read: if false;
+      allow write: if isContentManager();
+    }
+
+    // User-owned collections: users cannot self-escalate roles/entitlements or transfer ownership
+    match /userProfiles/{userId} {
+      allow read: if isOwner(userId) || hasRole('super_admin');
+      allow create, update: if isOwner(userId)
+        && !('role' in request.resource.data)
+        && !('entitlements' in request.resource.data);
+      allow delete: if hasRole('super_admin');
+    }
+
+    match /userEnrollments/{enrollmentId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+    }
+
+    match /userProgress/{progressId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Append-only audit logs for privileged admin actions
+    match /auditLogs/{logId} {
+      allow read: if hasRole('super_admin') || hasRole('content_admin');
+      allow create: if isContentAuthor();
+      allow update, delete: if false;
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
