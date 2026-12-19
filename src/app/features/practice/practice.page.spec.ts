@@ -12,6 +12,7 @@ describe('PracticePage', () => {
       id: 'p1',
       title: 'Two Sum',
       slug: 'two-sum',
+      platform: 'leetcode',
       description: 'Find pair.',
       difficulty: 'beginner',
       tags: ['array'],
@@ -23,20 +24,21 @@ describe('PracticePage', () => {
     },
     {
       id: 'p2',
-      title: 'Merge Intervals',
-      slug: 'merge-intervals',
-      description: 'Merge intervals.',
+      title: 'Compare the Triplets',
+      slug: 'compare-the-triplets',
+      platform: 'hackerrank',
+      description: 'Compare ratings.',
       difficulty: 'intermediate',
-      tags: ['greedy'],
+      tags: ['warm-up'],
       constraints: [],
-      examples: [{ input: '[[1,3]]', output: '[[1,3]]' }],
+      examples: [{ input: '[5,6,7], [3,6,10]', output: '[1,1]' }],
       supportedLanguages: ['javascript'],
       visualizationIds: [],
       status: 'published',
     },
   ];
 
-  it('displays Easy/Medium/Hard counts and filters problems dynamically', async () => {
+  it('switches between LeetCode and HackerRank tabs and filters Easy/Medium/Hard problems', async () => {
     await TestBed.configureTestingModule({
       imports: [PracticePage],
       providers: [
@@ -52,14 +54,20 @@ describe('PracticePage', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('LeetCode (1)');
+    expect(el.textContent).toContain('HackerRank (1)');
     expect(el.textContent).toContain('Two Sum');
-    expect(el.textContent).toContain('Merge Intervals');
-    expect(el.textContent).toContain('Easy');
-    expect(el.textContent).toContain('Medium');
+    expect(el.textContent).toContain('Compare the Triplets');
 
+    fixture.componentInstance['selectTab']('hackerrank');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Compare the Triplets');
+    expect(el.textContent).not.toContain('Two Sum');
+
+    fixture.componentInstance['selectTab']('all');
     fixture.componentInstance['difficultyFilter'].set('intermediate');
     fixture.detectChanges();
-    expect(el.textContent).toContain('Merge Intervals');
+    expect(el.textContent).toContain('Compare the Triplets');
     expect(el.textContent).not.toContain('Two Sum');
   });
 });

@@ -64,6 +64,18 @@ describe('AdminProblemsPage', () => {
       expect.objectContaining({
         title: 'Best Time to Buy and Sell Stock',
         slug: 'best-time-to-buy-and-sell-stock',
+        platform: 'leetcode',
+        difficulty: 'beginner',
+        status: 'published',
+      }),
+    );
+
+    fixture.componentInstance['loadHackerRankPreset']();
+    await fixture.componentInstance['onSave']();
+    expect(saveProblem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Mini-Max Sum',
+        platform: 'hackerrank',
         difficulty: 'beginner',
         status: 'published',
       }),

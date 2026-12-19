@@ -3,11 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { catchError, of } from 'rxjs';
-import { DifficultyLevel } from '../../core/models';
+import { CodingProblem, DifficultyLevel, PracticePlatform } from '../../core/models';
 import { ProblemRepository, QuizRepository } from '../../core/repositories';
 import { EmptyStateComponent } from '../../shared/components';
 
-type PracticeTab = 'problems' | 'quizzes';
+type PracticeTab = 'all' | 'leetcode' | 'hackerrank' | 'quizzes';
 
 @Component({
   selector: 'av-practice-page',
@@ -21,17 +21,17 @@ type PracticeTab = 'problems' | 'quizzes';
           <div class="av-hero-copy">
             <span class="av-pill">
               <ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon>
-              LeetCode-Style Practice
+              Coding Arena
             </span>
-            <h1>Coding Problems & Quizzes</h1>
+            <h1>LeetCode, HackerRank & Quizzes</h1>
             <p class="av-page-subtitle">
-              Solve curated DSA problems sorted by Easy, Medium, and Hard difficulty with multi-language templates and linked visualizers.
+              Switch between LeetCode and HackerRank problem tracks, filter by Easy, Medium, or Hard, and practice in 4 languages.
             </p>
           </div>
 
           <div class="av-diff-summary" aria-label="Problem difficulty counts">
             <div class="av-diff-box av-diff-all">
-              <strong>{{ problems().length }}</strong>
+              <strong>{{ platformScopedProblems().length }}</strong>
               <span>Total</span>
             </div>
             <div class="av-diff-box av-diff-easy">
@@ -50,32 +50,48 @@ type PracticeTab = 'problems' | 'quizzes';
         </header>
 
         <div class="av-controls-bar">
-          <div class="av-tab-pills" role="tablist" aria-label="Practice section">
+          <div class="av-tab-pills" role="tablist" aria-label="Practice track tabs">
             <button
               type="button"
               class="av-chip-btn"
-              [class.av-chip-active]="activeTab() === 'problems'"
-              (click)="activeTab.set('problems')"
+              [class.av-chip-active]="activeTab() === 'all'"
+              (click)="selectTab('all')"
             >
-              Coding Problems ({{ problems().length }})
+              All Problems ({{ problems().length }})
+            </button>
+            <button
+              type="button"
+              class="av-chip-btn"
+              [class.av-chip-active]="activeTab() === 'leetcode'"
+              (click)="selectTab('leetcode')"
+            >
+              LeetCode ({{ leetcodeCount() }})
+            </button>
+            <button
+              type="button"
+              class="av-chip-btn"
+              [class.av-chip-active]="activeTab() === 'hackerrank'"
+              (click)="selectTab('hackerrank')"
+            >
+              HackerRank ({{ hackerrankCount() }})
             </button>
             <button
               type="button"
               class="av-chip-btn"
               [class.av-chip-active]="activeTab() === 'quizzes'"
-              (click)="activeTab.set('quizzes')"
+              (click)="selectTab('quizzes')"
             >
               Quizzes ({{ activeQuizzes().length }})
             </button>
           </div>
 
-          @if (activeTab() === 'problems') {
-            <div class="av-filter-controls">
-              <div class="av-search-wrap">
+          @if (activeTab() !== 'quizzes') {
+            <div class="av-filter-row">
+              <div class="av-search-wrap av-practice-search">
                 <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
                 <input
                   type="search"
-                  placeholder="Search problems or tags (e.g. Two Sum, dp, tree)..."
+                  placeholder="Search problems or tags..."
                   [value]="searchTerm()"
                   (input)="onSearch($event)"
                   aria-label="Search coding problems"
@@ -143,15 +159,15 @@ type PracticeTab = 'problems' | 'quizzes';
           }
         </div>
 
-        @if (activeTab() === 'problems') {
+        @if (activeTab() !== 'quizzes') {
           @if (filteredProblems().length === 0) {
             <av-empty-state
               icon="code-slash-outline"
               title="No Matching Problems"
-              message="Try clearing your search or difficulty filter, or publish new problems from the Admin CMS."
+              message="Try clearing your search or difficulty filter, or add new LeetCode/HackerRank problems from Admin CMS."
             />
           } @else {
-            <section class="av-problem-list" aria-label="LeetCode-style problems list">
+            <section class="av-problem-list" aria-label="Coding problems list">
               @for (prob of filteredProblems(); track prob.id; let idx = $index) {
                 <a
                   [routerLink]="['/practice/problems', prob.slug]"
@@ -164,6 +180,9 @@ type PracticeTab = 'problems' | 'quizzes';
                         <h3>{{ prob.title }}</h3>
                         <span [class]="'av-pill av-pill-' + prob.difficulty">
                           {{ difficultyLabel(prob.difficulty) }}
+                        </span>
+                        <span class="av-mini-pill">
+                          {{ platformLabel(prob.platform) }}
                         </span>
                         @if (prob.visualizationIds.length > 0) {
                           <span class="av-mini-pill">
@@ -226,6 +245,7 @@ type PracticeTab = 'problems' | 'quizzes';
       display: flex;
       flex-direction: column;
       gap: 1.15rem;
+      min-width: 0;
     }
 
     .av-practice-hero {
@@ -239,17 +259,19 @@ type PracticeTab = 'problems' | 'quizzes';
 
     .av-hero-copy h1 {
       margin: 0.45rem 0 0;
-      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem);
     }
 
     .av-diff-summary {
       display: grid;
-      grid-template-columns: repeat(4, minmax(64px, 1fr));
-      gap: 0.55rem;
+      grid-template-columns: repeat(4, minmax(60px, 1fr));
+      gap: 0.5rem;
+      flex: 0 1 360px;
+      width: 100%;
     }
 
     .av-diff-box {
-      padding: 0.65rem 0.75rem;
+      padding: 0.6rem 0.65rem;
       border-radius: 12px;
       border: 1px solid var(--av-border-subtle);
       background: var(--av-bg-surface);
@@ -258,12 +280,12 @@ type PracticeTab = 'problems' | 'quizzes';
 
     .av-diff-box strong {
       display: block;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       line-height: 1.1;
     }
 
     .av-diff-box span {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--av-text-secondary);
       font-weight: 600;
     }
@@ -280,11 +302,23 @@ type PracticeTab = 'problems' | 'quizzes';
       color: #ef4444;
     }
 
-    .av-controls-bar,
-    .av-filter-controls {
+    .av-controls-bar {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .av-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .av-practice-search {
+      flex: 1 1 260px;
+      height: 44px;
     }
 
     .av-tab-pills,
@@ -296,8 +330,15 @@ type PracticeTab = 'problems' | 'quizzes';
       align-items: center;
     }
 
+    .av-tag-strip {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.2rem;
+    }
+
     .av-tag-filter {
-      padding: 0.25rem 0.6rem;
+      flex-shrink: 0;
+      padding: 0.28rem 0.62rem;
       border-radius: 8px;
       border: 1px solid var(--av-border-subtle);
       background: var(--av-bg-surface);
@@ -334,7 +375,7 @@ type PracticeTab = 'problems' | 'quizzes';
       display: flex;
       align-items: flex-start;
       gap: 0.8rem;
-      flex: 1 1 300px;
+      flex: 1 1 280px;
       min-width: 0;
     }
 
@@ -370,7 +411,7 @@ type PracticeTab = 'problems' | 'quizzes';
     .av-prob-title-row h3,
     .av-card-item h3 {
       margin: 0;
-      font-size: 1.06rem;
+      font-size: 1.05rem;
     }
 
     .av-desc {
@@ -435,7 +476,7 @@ export class PracticePage {
   private readonly problemRepo = inject(ProblemRepository);
   private readonly quizRepo = inject(QuizRepository);
 
-  protected readonly activeTab = signal<PracticeTab>('problems');
+  protected readonly activeTab = signal<PracticeTab>('all');
   protected readonly searchTerm = signal('');
   protected readonly difficultyFilter = signal<DifficultyLevel | 'all'>('all');
   protected readonly selectedTag = signal<string | null>(null);
@@ -454,19 +495,34 @@ export class PracticePage {
     this.quizzes().filter((q) => q.questionCount > 0),
   );
 
+  protected readonly leetcodeCount = computed(
+    () => this.problems().filter((p) => this.resolvePlatform(p) === 'leetcode').length,
+  );
+  protected readonly hackerrankCount = computed(
+    () => this.problems().filter((p) => this.resolvePlatform(p) === 'hackerrank').length,
+  );
+
+  protected readonly platformScopedProblems = computed(() => {
+    const tab = this.activeTab();
+    if (tab === 'leetcode' || tab === 'hackerrank') {
+      return this.problems().filter((p) => this.resolvePlatform(p) === tab);
+    }
+    return this.problems();
+  });
+
   protected readonly easyCount = computed(
-    () => this.problems().filter((p) => p.difficulty === 'beginner').length,
+    () => this.platformScopedProblems().filter((p) => p.difficulty === 'beginner').length,
   );
   protected readonly mediumCount = computed(
-    () => this.problems().filter((p) => p.difficulty === 'intermediate').length,
+    () => this.platformScopedProblems().filter((p) => p.difficulty === 'intermediate').length,
   );
   protected readonly hardCount = computed(
-    () => this.problems().filter((p) => p.difficulty === 'advanced').length,
+    () => this.platformScopedProblems().filter((p) => p.difficulty === 'advanced').length,
   );
 
   protected readonly availableTags = computed(() => {
     const tagSet = new Set<string>();
-    for (const p of this.problems()) {
+    for (const p of this.platformScopedProblems()) {
       for (const t of p.tags) {
         tagSet.add(t);
       }
@@ -478,7 +534,7 @@ export class PracticePage {
     const q = this.searchTerm().trim().toLowerCase();
     const diff = this.difficultyFilter();
     const tag = this.selectedTag();
-    return this.problems().filter((p) => {
+    return this.platformScopedProblems().filter((p) => {
       if (diff !== 'all' && p.difficulty !== diff) return false;
       if (tag && !p.tags.includes(tag)) return false;
       if (!q) return true;
@@ -489,6 +545,27 @@ export class PracticePage {
       );
     });
   });
+
+  protected selectTab(tab: PracticeTab): void {
+    this.activeTab.set(tab);
+    this.selectedTag.set(null);
+  }
+
+  protected resolvePlatform(prob: CodingProblem): PracticePlatform {
+    return prob.platform ?? 'leetcode';
+  }
+
+  protected platformLabel(platform?: PracticePlatform): string {
+    switch (platform) {
+      case 'hackerrank':
+        return 'HackerRank';
+      case 'custom':
+        return 'AlgoVista';
+      case 'leetcode':
+      default:
+        return 'LeetCode';
+    }
+  }
 
   protected difficultyLabel(level: DifficultyLevel): string {
     switch (level) {

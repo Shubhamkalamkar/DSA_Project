@@ -1,6 +1,7 @@
 import { ContentStatus, DifficultyLevel } from './content-status.model';
 
 export type SupportedLanguage = 'javascript' | 'python' | 'java' | 'cpp';
+export type PracticePlatform = 'leetcode' | 'hackerrank' | 'custom';
 
 export interface Quiz {
   id: string;
@@ -42,5 +43,6 @@ export interface CodingProblem {
   supportedLanguages: SupportedLanguage[];
   starterCode?: Partial<Record<SupportedLanguage, string>>;
   visualizationIds: string[];
+  platform?: PracticePlatform;
   status: ContentStatus;
 }

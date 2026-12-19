@@ -259,11 +259,12 @@ body {
 }
 
 .av-search-wrap {
-  flex: 1 1 260px;
+  width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.85rem;
+  padding: 0.45rem 0.85rem;
   border-radius: 12px;
   border: 1px solid var(--av-border-subtle);
   background: var(--av-bg-surface);

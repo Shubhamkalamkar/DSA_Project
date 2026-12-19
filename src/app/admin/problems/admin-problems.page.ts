@@ -8,6 +8,7 @@ import {
   CodingProblem,
   ContentStatus,
   DifficultyLevel,
+  PracticePlatform,
   ProblemExample,
   SupportedLanguage,
 } from '../../core/models';
@@ -39,7 +40,10 @@ type MobileProblemsPane = 'list' | 'editor';
               + New Problem
             </button>
             <button type="button" class="av-chip-btn" (click)="loadLeetCodePreset()">
-              Load Sliding Window Preset
+              LeetCode Preset
+            </button>
+            <button type="button" class="av-chip-btn" (click)="loadHackerRankPreset()">
+              HackerRank Preset
             </button>
           </div>
         </header>
@@ -130,7 +134,8 @@ type MobileProblemsPane = 'list' | 'editor';
                       </span>
                     </div>
                     <div class="av-prob-item-meta">
-                      <span>{{ prob.status }}</span>
+                      <span>{{ prob.platform || 'leetcode' }}</span>
+                      <span>· {{ prob.status }}</span>
                       <span>· {{ prob.tags.join(', ') || 'untagged' }}</span>
                     </div>
                   </button>
@@ -165,6 +170,15 @@ type MobileProblemsPane = 'list' | 'editor';
 
               <div class="av-two-col">
                 <label class="av-field">
+                  <span>Platform Track</span>
+                  <select formControlName="platform">
+                    <option value="leetcode">LeetCode</option>
+                    <option value="hackerrank">HackerRank</option>
+                    <option value="custom">AlgoVista Custom</option>
+                  </select>
+                </label>
+
+                <label class="av-field">
                   <span>Difficulty (Easy / Medium / Hard)</span>
                   <select formControlName="difficulty">
                     <option value="beginner">Easy</option>
@@ -172,17 +186,17 @@ type MobileProblemsPane = 'list' | 'editor';
                     <option value="advanced">Hard</option>
                   </select>
                 </label>
-
-                <label class="av-field">
-                  <span>Status</span>
-                  <select formControlName="status">
-                    <option value="draft">Draft</option>
-                    @if (auth.hasPermission('content:publish')) {
-                      <option value="published">Published</option>
-                    }
-                  </select>
-                </label>
               </div>
+
+              <label class="av-field">
+                <span>Status</span>
+                <select formControlName="status">
+                  <option value="draft">Draft</option>
+                  @if (auth.hasPermission('content:publish')) {
+                    <option value="published">Published</option>
+                  }
+                </select>
+              </label>
 
               <label class="av-field">
                 <span>Problem Description</span>
@@ -526,6 +540,7 @@ export class AdminProblemsPage {
   readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(2)]],
     slug: ['', [Validators.required]],
+    platform: ['leetcode' as PracticePlatform],
     difficulty: ['beginner' as DifficultyLevel],
     status: ['published' as ContentStatus],
     description: ['', [Validators.required]],
@@ -558,6 +573,7 @@ export class AdminProblemsPage {
     this.form.patchValue({
       title: prob.title,
       slug: prob.slug,
+      platform: prob.platform ?? 'leetcode',
       difficulty: prob.difficulty,
       status: prob.status,
       description: prob.description,
@@ -580,6 +596,7 @@ export class AdminProblemsPage {
     this.form.reset({
       title: '',
       slug: '',
+      platform: 'leetcode',
       difficulty: 'beginner',
       status: this.auth.hasPermission('content:publish') ? 'published' : 'draft',
       description: '',
@@ -603,6 +620,7 @@ export class AdminProblemsPage {
     this.form.patchValue({
       title: 'Best Time to Buy and Sell Stock',
       slug: 'best-time-to-buy-and-sell-stock',
+      platform: 'leetcode',
       difficulty: 'beginner',
       status: this.auth.hasPermission('content:publish') ? 'published' : 'draft',
       description:
@@ -628,6 +646,37 @@ export class AdminProblemsPage {
       python: 'def max_profit(prices: list[int]) -> int:\n    pass',
       java: 'class Solution {\n  public int maxProfit(int[] prices) {\n    return 0;\n  }\n}',
       cpp: '#include <vector>\nusing namespace std;\nint maxProfit(vector<int>& prices) {\n  return 0;\n}',
+    });
+  }
+
+  protected loadHackerRankPreset(): void {
+    this.editingId.set(null);
+    this.mobilePane.set('editor');
+    this.feedback.set(null);
+    this.form.patchValue({
+      title: 'Mini-Max Sum',
+      slug: 'mini-max-sum',
+      platform: 'hackerrank',
+      difficulty: 'beginner',
+      status: this.auth.hasPermission('content:publish') ? 'published' : 'draft',
+      description:
+        'Given five positive integers, find the minimum and maximum values that can be calculated by summing exactly four of the five integers.',
+      tagsCsv: 'array, greedy',
+      constraintsLines: '1 <= arr[i] <= 10^9\narr.length == 5',
+      visualizationIdsCsv: 'vis-dsa-fundamentals',
+    });
+    this.examples.set([
+      {
+        input: 'arr = [1, 3, 5, 7, 9]',
+        output: '16 24',
+        explanation: 'Min sum excludes 9 (1+3+5+7=16); Max sum excludes 1 (3+5+7+9=24).',
+      },
+    ]);
+    this.starterCodeMap.set({
+      javascript: 'function miniMaxSum(arr) {\n  // total - max, total - min\n}',
+      python: 'def mini_max_sum(arr: list[int]) -> list[int]:\n    pass',
+      java: 'class Solution {\n  public long[] miniMaxSum(int[] arr) {\n    return new long[]{0, 0};\n  }\n}',
+      cpp: '#include <vector>\nusing namespace std;\nvector<long long> miniMaxSum(vector<int>& arr) {\n  return {0, 0};\n}',
     });
   }
 
@@ -687,6 +736,7 @@ export class AdminProblemsPage {
       supportedLanguages: ['javascript', 'python', 'java', 'cpp'],
       starterCode: this.starterCodeMap(),
       visualizationIds: splitCsv(val.visualizationIdsCsv),
+      platform: val.platform,
       status: val.status,
     };
 

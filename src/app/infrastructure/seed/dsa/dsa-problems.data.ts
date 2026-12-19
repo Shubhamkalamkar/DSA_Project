@@ -5,6 +5,7 @@ export const DSA_SEED_PROBLEMS: CodingProblem[] = [
     id: 'prob-two-sum',
     title: 'Two Sum',
     slug: 'two-sum',
+    platform: 'leetcode',
     description:
       'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.',
     difficulty: 'beginner',
@@ -201,6 +202,61 @@ export const DSA_SEED_PROBLEMS: CodingProblem[] = [
       cpp: 'int climbStairs(int n) {\n  return 0;\n}',
     },
     visualizationIds: ['vis-dp-table', 'vis-dsa-recursion'],
+    platform: 'leetcode',
+    status: 'published',
+  },
+  {
+    id: 'prob-compare-triplets',
+    title: 'Compare the Triplets',
+    slug: 'compare-the-triplets',
+    platform: 'hackerrank',
+    description:
+      'Compare two 3-element rating arrays element by element and compute points awarded to Alice and Bob.',
+    difficulty: 'beginner',
+    tags: ['array', 'warm-up'],
+    constraints: ['1 <= a[i], b[i] <= 100'],
+    examples: [
+      {
+        input: 'a = [5, 6, 7], b = [3, 6, 10]',
+        output: '[1, 1]',
+        explanation: 'a[0] > b[0] gives Alice 1 point; a[2] < b[2] gives Bob 1 point.',
+      },
+    ],
+    supportedLanguages: ['javascript', 'python', 'java', 'cpp'],
+    starterCode: {
+      javascript: 'function compareTriplets(a, b) {\n  let alice = 0, bob = 0;\n  return [alice, bob];\n}',
+      python: 'def compare_triplets(a: list[int], b: list[int]) -> list[int]:\n    return [0, 0]',
+      java: 'class Solution {\n  public int[] compareTriplets(int[] a, int[] b) {\n    return new int[]{0, 0};\n  }\n}',
+      cpp: '#include <vector>\nusing namespace std;\nvector<int> compareTriplets(vector<int>& a, vector<int>& b) {\n  return {0, 0};\n}',
+    },
+    visualizationIds: ['vis-dsa-fundamentals'],
+    status: 'published',
+  },
+  {
+    id: 'prob-array-manipulation',
+    title: 'Array Manipulation (Range Difference Updates)',
+    slug: 'array-manipulation-range-updates',
+    platform: 'hackerrank',
+    description:
+      'Given an array of zeros of size n and m range-add queries [a, b, k], apply all additions efficiently and return the maximum array value.',
+    difficulty: 'advanced',
+    tags: ['array', 'prefix-sum', 'difference-array'],
+    constraints: ['3 <= n <= 10^7', '1 <= m <= 2 * 10^5', '0 <= k <= 10^9'],
+    examples: [
+      {
+        input: 'n = 5, queries = [[1, 2, 100], [2, 5, 100], [3, 4, 100]]',
+        output: '200',
+        explanation: 'Using difference array boundaries (+k at a, -k at b+1) solves in O(N + M).',
+      },
+    ],
+    supportedLanguages: ['javascript', 'python', 'java', 'cpp'],
+    starterCode: {
+      javascript: 'function arrayManipulation(n, queries) {\n  // Use difference array diff[a] += k; diff[b + 1] -= k\n}',
+      python: 'def array_manipulation(n: int, queries: list[list[int]]) -> int:\n    pass',
+      java: 'class Solution {\n  public long arrayManipulation(int n, int[][] queries) {\n    return 0L;\n  }\n}',
+      cpp: '#include <vector>\nusing namespace std;\nlong long arrayManipulation(int n, vector<vector<int>>& queries) {\n  return 0;\n}',
+    },
+    visualizationIds: ['vis-dsa-segment-tree'],
     status: 'published',
   },
 ];

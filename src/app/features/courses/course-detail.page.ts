@@ -358,6 +358,10 @@ type RoadmapFilter = 'all' | 'pending' | 'completed';
       gap: 0.65rem;
     }
 
+    .av-roadmap-controls .av-search-wrap {
+      flex: 1 1 260px;
+    }
+
     .av-back-link,
     .av-open-cue {
       font-size: 0.84rem;
