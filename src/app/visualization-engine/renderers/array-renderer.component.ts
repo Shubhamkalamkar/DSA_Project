@@ -7,6 +7,16 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="av-array-stage" role="region" aria-label="Array and sorting visualization">
+      @if (metricEntries().length > 0) {
+        <div class="av-metrics-bar">
+          @for (entry of metricEntries(); track entry.key) {
+            <span class="av-metric-pill">
+              <strong>{{ entry.key }}:</strong> {{ entry.value }}
+            </span>
+          }
+        </div>
+      }
+
       @if (items().length === 0) {
         <p class="av-empty-msg">No array items in initialState.</p>
       } @else {
@@ -33,16 +43,35 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
   `,
   styles: `
     .av-array-stage {
-      padding: 1rem;
+      padding: 0.75rem 0.5rem;
+      max-width: 100%;
       overflow-x: auto;
+    }
+
+    .av-metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .av-metric-pill {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--av-border-subtle);
+      background: var(--av-bg-card);
+      color: var(--av-text-primary);
     }
 
     .av-array-bars {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-end;
       justify-content: center;
-      gap: 0.65rem;
-      min-height: 150px;
+      gap: 0.55rem;
+      min-height: 110px;
     }
 
     .av-array-cell-wrap {
@@ -50,7 +79,28 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
       flex-direction: column;
       align-items: center;
       gap: 0.3rem;
-      min-width: 52px;
+      min-width: 44px;
+    }
+
+    @media (max-width: 600px) {
+      .av-array-bars {
+        gap: 0.38rem;
+        min-height: 92px;
+      }
+
+      .av-array-cell-wrap {
+        min-width: 34px;
+      }
+
+      .av-bar {
+        width: 24px;
+      }
+
+      .av-box {
+        min-width: 36px;
+        padding: 0.4rem 0.45rem;
+        font-size: 0.84rem;
+      }
     }
 
     .av-bar {
@@ -67,7 +117,7 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
       padding: 0.55rem 0.65rem;
       border-radius: 10px;
       border: 2px solid var(--av-border-subtle);
-      background: var(--av-bg-surface);
+      background: var(--av-bg-card);
       text-align: center;
       font-weight: 700;
       transition: border-color 180ms ease, transform 180ms ease;
@@ -75,6 +125,7 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
 
     .av-array-cell-wrap.av-active .av-box {
       border-color: var(--ion-color-warning);
+      background: rgba(245, 158, 11, 0.14);
       transform: translateY(-3px);
     }
 
@@ -84,6 +135,7 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
 
     .av-array-cell-wrap.av-sorted .av-box {
       border-color: var(--ion-color-success);
+      background: rgba(16, 185, 129, 0.14);
     }
 
     .av-array-cell-wrap.av-sorted .av-bar {
@@ -98,7 +150,10 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
     .av-ptr {
       font-size: 0.72rem;
       font-weight: 700;
-      color: var(--ion-color-primary);
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.14);
+      color: var(--ion-color-primary-tint);
     }
 
     .av-empty-msg {
@@ -114,6 +169,15 @@ export class ArrayRendererComponent {
   protected readonly items = computed(() => {
     const raw = this.snapshot().state['items'];
     return Array.isArray(raw) ? raw : [];
+  });
+
+  protected readonly metricEntries = computed(() => {
+    const raw = this.snapshot().state['metrics'];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+    return Object.entries(raw as Record<string, unknown>).map(([key, value]) => ({
+      key,
+      value: String(value),
+    }));
   });
 
   private readonly maxNumeric = computed(() => {

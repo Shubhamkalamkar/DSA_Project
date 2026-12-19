@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular';
@@ -262,6 +262,8 @@ const EMPTY_SYLLABUS: CourseSyllabus = {
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .av-mobile-bar {
@@ -303,6 +305,8 @@ const EMPTY_SYLLABUS: CourseSyllabus = {
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .av-prev-next {
@@ -318,7 +322,7 @@ const EMPTY_SYLLABUS: CourseSyllabus = {
 
     @media (max-width: 900px) {
       .av-player-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .av-mobile-bar {
@@ -344,7 +348,21 @@ const EMPTY_SYLLABUS: CourseSyllabus = {
 export class LessonPlayerPage {
   private readonly route = inject(ActivatedRoute);
   private readonly catalog = inject(CourseCatalogService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
+
+  constructor() {
+    const onHardwareBack = (evt: Event): void => {
+      if (this.drawerOpen()) {
+        this.drawerOpen.set(false);
+        evt.preventDefault();
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('av-hardware-back', onHardwareBack);
+      this.destroyRef.onDestroy(() => window.removeEventListener('av-hardware-back', onHardwareBack));
+    }
+  }
 
   protected readonly loading = signal(true);
   protected readonly drawerOpen = signal(false);

@@ -43,7 +43,8 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
   `,
   styles: `
     .av-dp-stage {
-      padding: 1rem;
+      padding: 0.75rem;
+      max-width: 100%;
       overflow-x: auto;
     }
 
@@ -56,10 +57,12 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
     }
 
     .av-frame {
-      padding: 0.6rem 0.9rem;
+      padding: 0.55rem 0.8rem;
       border-radius: 8px;
       border: 1px solid var(--av-border-subtle);
       background: var(--av-bg-surface);
+      word-break: break-word;
+      font-size: 0.86rem;
     }
 
     .av-frame-top {
@@ -74,11 +77,27 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
     }
 
     .av-dp-table td {
-      min-width: 44px;
-      height: 44px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0.25rem 0.45rem;
       text-align: center;
       border: 1px solid var(--av-border-subtle);
       font-weight: 600;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .av-dp-stage {
+        padding: 0.4rem;
+      }
+
+      .av-dp-table td {
+        min-width: 32px;
+        height: 34px;
+        padding: 0.2rem 0.35rem;
+        font-size: 0.78rem;
+      }
     }
 
     .av-cell-active {

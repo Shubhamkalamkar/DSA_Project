@@ -21,6 +21,7 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
         <div class="av-svg-viewport">
           <svg
             [attr.viewBox]="viewBox()"
+            preserveAspectRatio="xMidYMid meet"
             class="av-arch-svg"
           >
             <defs>
@@ -126,10 +127,13 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
       display: flex;
       flex-direction: column;
       gap: 0.65rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .av-zoom-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
       gap: 0.45rem;
@@ -147,7 +151,8 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
 
     .av-svg-viewport {
       width: 100%;
-      overflow: auto;
+      max-width: 100%;
+      overflow: hidden;
       border: 1px solid var(--av-border-subtle);
       border-radius: 10px;
       background: var(--av-bg-surface);
@@ -155,8 +160,10 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
 
     .av-arch-svg {
       width: 100%;
-      min-width: 560px;
-      height: 320px;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 680 / 340;
+      max-height: 360px;
       display: block;
     }
 

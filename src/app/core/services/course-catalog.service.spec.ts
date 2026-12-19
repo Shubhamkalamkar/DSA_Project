@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
 import { AuthService, AuthUser } from '../auth';
-import { CourseModule, Lesson, Topic, UserEnrollment, UserProgress } from '../models';
+import { Category, Course, CourseModule, Lesson, Topic, UserEnrollment, UserProgress } from '../models';
 import {
   BookmarkRepository,
   CategoryRepository,
@@ -35,6 +35,72 @@ describe('CourseCatalogService', () => {
       status: 'active',
     }),
   );
+
+  const mockCategories: Category[] = [
+    {
+      id: 'cat-dsa',
+      name: 'DSA',
+      slug: 'dsa',
+      description: 'Algorithms',
+      displayOrder: 1,
+      status: 'published',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+    },
+    {
+      id: 'cat-empty',
+      name: 'Empty Category',
+      slug: 'empty',
+      description: 'No courses yet',
+      displayOrder: 2,
+      status: 'published',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+    },
+  ];
+
+  const mockCourses: Course[] = [
+    {
+      id: 'c1',
+      title: 'Populated Course',
+      slug: 'populated-course',
+      description: 'Has lessons',
+      categoryId: 'cat-dsa',
+      difficulty: 'beginner',
+      estimatedMinutes: 60,
+      learningOutcomes: [],
+      prerequisites: [],
+      tags: [],
+      displayOrder: 1,
+      featured: true,
+      accessType: 'free',
+      status: 'published',
+      version: 1,
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+      createdBy: 'admin',
+    },
+    {
+      id: 'c-empty',
+      title: 'Empty Course',
+      slug: 'empty-course',
+      description: 'No lessons yet',
+      categoryId: 'cat-empty',
+      difficulty: 'beginner',
+      estimatedMinutes: 30,
+      learningOutcomes: [],
+      prerequisites: [],
+      tags: [],
+      displayOrder: 2,
+      featured: true,
+      accessType: 'free',
+      status: 'published',
+      version: 1,
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+      createdBy: 'admin',
+    },
+  ];
 
   const mockModule: CourseModule = {
     id: 'm1',
@@ -99,9 +165,17 @@ describe('CourseCatalogService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { currentUser: userSig.asReadonly() } },
-        { provide: CategoryRepository, useValue: { listCategories: () => of([]) } },
-        { provide: CourseRepository, useValue: { listCourses: () => of([]), getBySlug: () => of(null) } },
-        { provide: ModuleRepository, useValue: { listByCourse: () => of([mockModule]) } },
+        { provide: CategoryRepository, useValue: { listCategories: () => of(mockCategories) } },
+        {
+          provide: CourseRepository,
+          useValue: { listCourses: () => of(mockCourses), getBySlug: () => of(mockCourses[0]) },
+        },
+        {
+          provide: ModuleRepository,
+          useValue: {
+            listByCourse: (courseId: string) => of(courseId === 'c1' ? [mockModule] : []),
+          },
+        },
         { provide: TopicRepository, useValue: { listByModule: () => of([mockTopic]) } },
         { provide: LessonRepository, useValue: { listByTopic: () => of(mockLessons) } },
         {
@@ -130,6 +204,16 @@ describe('CourseCatalogService', () => {
     expect(syllabus.totalLessons).toBe(2);
     expect(syllabus.flatLessons.map((item) => item.lesson.id)).toEqual(['l1', 'l2']);
     expect(syllabus.flatLessons[1].orderIndex).toBe(1);
+  });
+
+  it('filters out empty courses and empty categories from student listings', async () => {
+    const populatedCourses = await firstValueFrom(service.listPopulatedCourses());
+    expect(populatedCourses.map((c) => c.course.id)).toEqual(['c1']);
+    expect(populatedCourses[0].lessonCount).toBe(2);
+
+    const populatedCategories = await firstValueFrom(service.listPopulatedCategories());
+    expect(populatedCategories.map((c) => c.category.id)).toEqual(['cat-dsa']);
+    expect(populatedCategories[0].courseCount).toBe(1);
   });
 
   it('enrolls and marks lesson completed for authenticated user', async () => {

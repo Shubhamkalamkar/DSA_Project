@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, combineLatest, map, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../auth';
 import { OfflineCacheService } from './offline-cache.service';
 import {
@@ -47,6 +47,17 @@ export interface CourseSyllabus {
   totalLessons: number;
 }
 
+export interface PopulatedCourse {
+  course: Course;
+  moduleCount: number;
+  lessonCount: number;
+}
+
+export interface PopulatedCategory {
+  category: Category;
+  courseCount: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CourseCatalogService {
   private readonly categories = inject(CategoryRepository);
@@ -65,6 +76,57 @@ export class CourseCatalogService {
 
   listPublishedCourses(options: Omit<CourseQueryOptions, 'status'> = {}): Observable<Course[]> {
     return this.courses.listCourses({ ...options, status: 'published' });
+  }
+
+  /** Returns only published courses that contain at least one published lesson. */
+  listPopulatedCourses(
+    options: Omit<CourseQueryOptions, 'status'> = {},
+  ): Observable<PopulatedCourse[]> {
+    return this.listPublishedCourses(options).pipe(
+      switchMap((courses) => {
+        if (courses.length === 0) {
+          return of([]);
+        }
+        const checks = courses.map((course) =>
+          this.loadCourseSyllabus(course.id).pipe(
+            map(
+              (syllabus): PopulatedCourse => ({
+                course,
+                moduleCount: syllabus.totalModules,
+                lessonCount: syllabus.totalLessons,
+              }),
+            ),
+            catchError(() => of(null)),
+          ),
+        );
+        return combineLatest(checks).pipe(
+          map((items) =>
+            items.filter(
+              (item): item is PopulatedCourse => item !== null && item.lessonCount > 0,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  /** Returns only published categories that contain at least one populated course. */
+  listPopulatedCategories(): Observable<PopulatedCategory[]> {
+    return combineLatest([this.listPublishedCategories(), this.listPopulatedCourses()]).pipe(
+      map(([categories, populatedCourses]) => {
+        const countsByCategory = new Map<string, number>();
+        for (const item of populatedCourses) {
+          const cid = item.course.categoryId;
+          countsByCategory.set(cid, (countsByCategory.get(cid) ?? 0) + 1);
+        }
+        return categories
+          .map((category) => ({
+            category,
+            courseCount: countsByCategory.get(category.id) ?? 0,
+          }))
+          .filter((entry) => entry.courseCount > 0);
+      }),
+    );
   }
 
   getPublishedCourseBySlug(slug: string): Observable<Course | null> {

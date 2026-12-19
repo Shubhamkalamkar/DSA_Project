@@ -2,22 +2,25 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { of } from 'rxjs';
-import { Category } from '../../core/models';
-import { CategoryRepository } from '../../core/repositories';
+import { CourseCatalogService, PopulatedCategory } from '../../core/services/course-catalog.service';
 import { CategoriesPage } from './categories.page';
 
 describe('CategoriesPage', () => {
-  it('renders published categories loaded from CategoryRepository', async () => {
-    const mockCategories: Category[] = [
+  it('renders populated categories with course counts loaded from CourseCatalogService', async () => {
+    const mockEntries: PopulatedCategory[] = [
       {
-        id: 'cat-dsa',
-        name: 'Data Structures and Algorithms',
-        slug: 'dsa',
-        description: 'Problem solving and algorithms.',
-        displayOrder: 1,
-        status: 'published',
-        createdAt: '2026-12-18T00:00:00.000Z',
-        updatedAt: '2026-12-18T00:00:00.000Z',
+        courseCount: 2,
+        category: {
+          id: 'cat-dsa',
+          name: 'Data Structures and Algorithms',
+          slug: 'dsa',
+          description: 'Problem solving and algorithms.',
+          icon: 'git-network-outline',
+          displayOrder: 1,
+          status: 'published',
+          createdAt: '2026-12-18T00:00:00.000Z',
+          updatedAt: '2026-12-18T00:00:00.000Z',
+        },
       },
     ];
 
@@ -27,9 +30,9 @@ describe('CategoriesPage', () => {
         provideIonicAngular(),
         provideRouter([]),
         {
-          provide: CategoryRepository,
+          provide: CourseCatalogService,
           useValue: {
-            listCategories: () => of(mockCategories),
+            listPopulatedCategories: () => of(mockEntries),
           },
         },
       ],
@@ -41,5 +44,6 @@ describe('CategoriesPage', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Data Structures and Algorithms');
     expect(el.textContent).toContain('Problem solving and algorithms.');
+    expect(el.textContent).toContain('2 courses');
   });
 });

@@ -112,6 +112,8 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
       width: 100%;
       max-width: 460px;
       padding: 2rem;
+      border-top: 4px solid var(--ion-color-primary);
+      background: var(--av-gradient-hero), var(--av-bg-card);
     }
 
     h1 {

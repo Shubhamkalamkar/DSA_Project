@@ -1,42 +1,53 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
-import { CourseCatalogService } from '../../core/services/course-catalog.service';
+import { DifficultyLevel } from '../../core/models';
+import {
+  CourseCatalogService,
+  PopulatedCategory,
+  PopulatedCourse,
+} from '../../core/services/course-catalog.service';
 import { EmptyStateComponent } from '../../shared/components';
 
 @Component({
   selector: 'av-course-list-page',
   standalone: true,
-  imports: [
-    RouterLink,
-    IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonButton,
-    EmptyStateComponent,
-  ],
+  imports: [RouterLink, IonContent, IonButton, IonIcon, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-content>
       <div class="av-container">
-        <div class="av-list-header">
+        <header class="av-page-header">
           <div>
             <h1>Courses</h1>
-            <p class="av-muted">Browse structured technical learning paths managed dynamically.</p>
+            <p class="av-page-subtitle">
+              Structured technical learning paths with active modules and lessons.
+            </p>
           </div>
-          <input
-            type="search"
-            class="av-search-input"
-            placeholder="Search courses or tags..."
-            [value]="searchTerm()"
-            (input)="onSearch($event)"
-            aria-label="Search courses"
-          />
-        </div>
+          <div class="av-controls-row">
+            <input
+              type="search"
+              class="av-search-input"
+              placeholder="Search courses or tags..."
+              [value]="searchTerm()"
+              (input)="onSearch($event)"
+              aria-label="Search courses"
+            />
+            <select
+              class="av-search-input"
+              [value]="difficultyFilter()"
+              (change)="onDifficulty($event)"
+              aria-label="Filter by difficulty"
+            >
+              <option value="all">All levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+        </header>
 
         @if (categories().length > 0) {
           <div class="av-filter-chips" role="navigation" aria-label="Filter by category">
@@ -45,16 +56,16 @@ import { EmptyStateComponent } from '../../shared/components';
               [fill]="selectedCategoryId() ? 'outline' : 'solid'"
               routerLink="/courses"
             >
-              All
+              All Tracks
             </ion-button>
-            @for (cat of categories(); track cat.id) {
+            @for (entry of categories(); track entry.category.id) {
               <ion-button
                 size="small"
-                [fill]="selectedCategoryId() === cat.id ? 'solid' : 'outline'"
+                [fill]="selectedCategoryId() === entry.category.id ? 'solid' : 'outline'"
                 routerLink="/courses"
-                [queryParams]="{ category: cat.id }"
+                [queryParams]="{ category: entry.category.id }"
               >
-                {{ cat.name }}
+                {{ entry.category.name }} ({{ entry.courseCount }})
               </ion-button>
             }
           </div>
@@ -63,34 +74,53 @@ import { EmptyStateComponent } from '../../shared/components';
         @if (loadError()) {
           <av-empty-state icon="cloud-outline" title="Unable to load courses" [message]="loadError()!" />
         } @else if (loading()) {
-          <p class="av-muted">Loading published courses...</p>
+          <div class="av-skeleton-grid" aria-label="Loading courses">
+            <div class="av-skeleton-card"></div>
+            <div class="av-skeleton-card"></div>
+            <div class="av-skeleton-card"></div>
+          </div>
         } @else if (filteredCourses().length === 0) {
           <av-empty-state
             icon="library-outline"
-            title="No matching published courses"
-            message="Courses published from the Admin CMS for this category will appear here automatically."
+            title="No Matching Courses"
+            message="Try clearing your search or selecting another category."
           />
         } @else {
           <div class="av-course-grid">
-            @for (course of filteredCourses(); track course.id) {
-              <ion-card class="av-course-card">
-                <ion-card-header>
-                  <div class="av-meta-row">
-                    <span class="av-pill">{{ course.difficulty }}</span>
-                    <span class="av-pill">{{ course.estimatedMinutes }} min</span>
-                    <span class="av-pill">{{ course.accessType }}</span>
+            @for (item of filteredCourses(); track item.course.id) {
+              <article class="av-card av-card-interactive av-course-card">
+                <div class="av-meta-row">
+                  <span [class]="'av-pill av-pill-' + item.course.difficulty">
+                    {{ item.course.difficulty }}
+                  </span>
+                  <span class="av-pill">{{ item.course.accessType }}</span>
+                  <span class="av-counts">
+                    {{ item.moduleCount }} modules · {{ item.lessonCount }} lessons
+                  </span>
+                </div>
+
+                <h2>{{ item.course.title }}</h2>
+                <p class="av-desc">{{ item.course.shortDescription || item.course.description }}</p>
+
+                @if (item.course.tags.length > 0) {
+                  <div class="av-tags">
+                    @for (tag of item.course.tags.slice(0, 4); track tag) {
+                      <span class="av-tag">#{{ tag }}</span>
+                    }
                   </div>
-                  <ion-card-title>{{ course.title }}</ion-card-title>
-                </ion-card-header>
-                <ion-card-content>
-                  <p>{{ course.shortDescription || course.description }}</p>
-                  <div class="av-card-footer">
-                    <ion-button size="small" [routerLink]="['/courses', course.slug]">
-                      View Course
-                    </ion-button>
-                  </div>
-                </ion-card-content>
-              </ion-card>
+                }
+
+                <div class="av-card-footer">
+                  <span class="av-duration">
+                    <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                    {{ item.course.estimatedMinutes }} min
+                  </span>
+                  <ion-button size="small" [routerLink]="['/courses', item.course.slug]">
+                    Open Course
+                    <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+                  </ion-button>
+                </div>
+              </article>
             }
           </div>
 
@@ -104,78 +134,102 @@ import { EmptyStateComponent } from '../../shared/components';
     </ion-content>
   `,
   styles: `
-    .av-list-header {
+    .av-controls-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .av-list-header h1 {
-      margin: 0;
-    }
-
-    .av-muted {
-      color: var(--av-text-secondary);
-      margin: 0.25rem 0 0;
+      gap: 0.55rem;
     }
 
     .av-search-input {
-      min-width: 240px;
-      padding: 0.55rem 0.85rem;
+      min-width: 190px;
+      padding: 0.58rem 0.85rem;
       border-radius: 10px;
       border: 1px solid var(--av-border-subtle);
       background: var(--av-bg-card);
       color: var(--av-text-primary);
+      font-size: 0.9rem;
     }
 
     .av-filter-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
     }
 
     .av-course-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 1rem;
     }
 
     .av-course-card {
-      margin: 0;
-      border-radius: var(--av-radius-lg);
-      border: 1px solid var(--av-border-subtle);
-      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .av-course-card h2 {
+      margin: 0.15rem 0 0;
+      font-size: 1.18rem;
     }
 
     .av-meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.5rem;
+      align-items: center;
+      gap: 0.45rem;
     }
 
-    .av-pill {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      padding: 0.2rem 0.5rem;
-      border-radius: 999px;
-      background: rgba(79, 70, 229, 0.12);
-      color: var(--ion-color-primary);
+    .av-counts {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--av-text-secondary);
+      font-weight: 500;
+    }
+
+    .av-desc {
+      margin: 0;
+      color: var(--av-text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .av-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .av-tag {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.48rem;
+      border-radius: 6px;
+      border: 1px solid var(--av-border-subtle);
+      color: var(--av-text-secondary);
     }
 
     .av-card-footer {
-      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.35rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--av-border-subtle);
+    }
+
+    .av-duration {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--av-text-secondary);
     }
 
     .av-load-more {
       display: flex;
       justify-content: center;
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
     }
   `,
 })
@@ -186,6 +240,7 @@ export class CourseListPage {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly searchTerm = signal('');
+  protected readonly difficultyFilter = signal<DifficultyLevel | 'all'>('all');
   protected readonly pageLimit = signal(12);
 
   protected readonly selectedCategoryId = toSignal(
@@ -194,8 +249,8 @@ export class CourseListPage {
   );
 
   protected readonly categories = toSignal(
-    this.catalog.listPublishedCategories().pipe(catchError(() => of([]))),
-    { initialValue: [] },
+    this.catalog.listPopulatedCategories().pipe(catchError(() => of([] as PopulatedCategory[]))),
+    { initialValue: [] as PopulatedCategory[] },
   );
 
   private readonly courses = toSignal(
@@ -203,7 +258,7 @@ export class CourseListPage {
       switchMap(([categoryId, limit]) => {
         this.loading.set(true);
         return this.catalog
-          .listPublishedCourses(categoryId ? { categoryId, limit } : { limit })
+          .listPopulatedCourses(categoryId ? { categoryId, limit } : { limit })
           .pipe(
             tap(() => {
               this.loading.set(false);
@@ -215,36 +270,45 @@ export class CourseListPage {
               this.loadError.set(
                 detail || 'Connect Firebase or local emulators to load published courses.',
               );
-              return of([]);
+              return of([] as PopulatedCourse[]);
             }),
           );
       }),
     ),
-    { initialValue: [] },
+    { initialValue: [] as PopulatedCourse[] },
   );
 
   protected readonly hasMore = computed(() => this.courses().length >= this.pageLimit());
+
+  protected readonly filteredCourses = computed(() => {
+    const q = this.searchTerm().trim().toLowerCase();
+    const diff = this.difficultyFilter();
+    return this.courses().filter(({ course }) => {
+      if (diff !== 'all' && course.difficulty !== diff) {
+        return false;
+      }
+      if (!q) {
+        return true;
+      }
+      return (
+        course.title.toLowerCase().includes(q) ||
+        course.description.toLowerCase().includes(q) ||
+        course.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  });
 
   protected loadMore(): void {
     this.pageLimit.update((cur) => cur + 12);
   }
 
-  protected readonly filteredCourses = computed(() => {
-    const q = this.searchTerm().trim().toLowerCase();
-    const list = this.courses();
-    if (!q) {
-      return list;
-    }
-    return list.filter(
-      (c) =>
-        c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.tags.some((t) => t.toLowerCase().includes(q)),
-    );
-  });
-
   protected onSearch(event: Event): void {
     const target = event.target as HTMLInputElement | null;
     this.searchTerm.set(target?.value ?? '');
+  }
+
+  protected onDifficulty(event: Event): void {
+    const select = event.target as HTMLSelectElement | null;
+    this.difficultyFilter.set((select?.value as DifficultyLevel | 'all') ?? 'all');
   }
 }

@@ -14,7 +14,7 @@ import {
       @if (nodes().length === 0) {
         <p class="av-empty-msg">No nodes defined in initialState.</p>
       } @else {
-        <svg viewBox="0 0 680 340" class="av-graph-svg">
+        <svg viewBox="0 0 680 340" preserveAspectRatio="xMidYMid meet" class="av-graph-svg">
           @for (edge of resolvedEdges(); track edge.id) {
             <line
               [attr.x1]="edge.x1"
@@ -51,19 +51,31 @@ import {
             </g>
           }
         </svg>
+
+        @if (auxItems().length > 0) {
+          <div class="av-aux-bar">
+            <span class="av-aux-label">{{ auxLabel() }}:</span>
+            @for (item of auxItems(); track $index) {
+              <span class="av-aux-pill">{{ item }}</span>
+            }
+          </div>
+        }
       }
     </div>
   `,
   styles: `
     .av-svg-stage {
       width: 100%;
-      overflow-x: auto;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .av-graph-svg {
       width: 100%;
-      min-width: 440px;
-      height: 300px;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 680 / 340;
+      max-height: 360px;
       display: block;
     }
 
@@ -91,10 +103,11 @@ import {
 
     .av-node-circle.av-node-visited {
       stroke: var(--ion-color-success);
+      fill: rgba(16, 185, 129, 0.14);
     }
 
     .av-node-circle.av-node-active {
-      fill: rgba(79, 70, 229, 0.2);
+      fill: rgba(79, 70, 229, 0.22);
       stroke: var(--ion-color-primary);
       stroke-width: 3.5;
     }
@@ -104,6 +117,31 @@ import {
       font-size: 13px;
       font-weight: 700;
       text-anchor: middle;
+    }
+
+    .av-aux-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.75rem 0.25rem;
+      border-top: 1px solid var(--av-border-subtle);
+    }
+
+    .av-aux-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--av-text-secondary);
+    }
+
+    .av-aux-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.14);
+      color: var(--ion-color-primary-tint);
     }
 
     .av-empty-msg {
@@ -148,6 +186,16 @@ export class GraphTreeRendererComponent {
         };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
+  });
+
+  protected readonly auxLabel = computed(() => {
+    const raw = this.snapshot().state['auxLabel'];
+    return typeof raw === 'string' && raw ? raw : 'Trace State';
+  });
+
+  protected readonly auxItems = computed(() => {
+    const raw = this.snapshot().state['auxItems'];
+    return Array.isArray(raw) ? raw.map((v) => String(v)) : [];
   });
 
   protected isNodeActive(id: string): boolean {

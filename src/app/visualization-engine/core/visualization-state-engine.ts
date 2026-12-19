@@ -133,6 +133,21 @@ function applyEvent(
   const payload = evt.payload ?? {};
   const items = Array.isArray(state['items']) ? (state['items'] as unknown[]) : null;
 
+  if (payload['metrics'] && typeof payload['metrics'] === 'object' && !Array.isArray(payload['metrics'])) {
+    const existing =
+      state['metrics'] && typeof state['metrics'] === 'object'
+        ? (state['metrics'] as Record<string, unknown>)
+        : {};
+    state['metrics'] = { ...existing, ...(payload['metrics'] as Record<string, unknown>) };
+  }
+
+  if (typeof payload['auxLabel'] === 'string') {
+    state['auxLabel'] = payload['auxLabel'];
+  }
+  if (Array.isArray(payload['auxItems'])) {
+    state['auxItems'] = [...payload['auxItems']];
+  }
+
   switch (evt.type) {
     case 'compare':
     case 'highlight': {
@@ -168,11 +183,33 @@ function applyEvent(
       break;
     }
     case 'pointer': {
-      const name = typeof payload['name'] === 'string' ? payload['name'] : 'ptr';
-      const index = typeof payload['index'] === 'number' ? payload['index'] : -1;
-      if (index >= 0) {
-        ctx.pointers[name] = index;
-        ctx.setActiveIndices([index]);
+      const batch = payload['pointers'];
+      if (batch && typeof batch === 'object' && !Array.isArray(batch)) {
+        const nextActive: number[] = [];
+        for (const [k, v] of Object.entries(batch as Record<string, unknown>)) {
+          if (typeof v === 'number' && v >= 0) {
+            ctx.pointers[k] = v;
+            nextActive.push(v);
+          } else if (v === null) {
+            delete ctx.pointers[k];
+          }
+        }
+        if (nextActive.length > 0) {
+          ctx.setActiveIndices(nextActive);
+        }
+      } else {
+        const name = typeof payload['name'] === 'string' ? payload['name'] : 'ptr';
+        const index = typeof payload['index'] === 'number' ? payload['index'] : -1;
+        if (index >= 0) {
+          ctx.pointers[name] = index;
+          ctx.setActiveIndices([index]);
+        }
+      }
+      break;
+    }
+    case 'clearPointers': {
+      for (const key of Object.keys(ctx.pointers)) {
+        delete ctx.pointers[key];
       }
       break;
     }

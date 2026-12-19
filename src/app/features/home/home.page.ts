@@ -1,71 +1,91 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../core/auth';
-import { CourseCatalogService } from '../../core/services/course-catalog.service';
+import {
+  CourseCatalogService,
+  PopulatedCategory,
+  PopulatedCourse,
+} from '../../core/services/course-catalog.service';
 import { EmptyStateComponent } from '../../shared/components';
 
 @Component({
   selector: 'av-home-page',
   standalone: true,
-  imports: [
-    RouterLink,
-    IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonButton,
-    IonIcon,
-    EmptyStateComponent,
-  ],
+  imports: [RouterLink, IonContent, IonButton, IonIcon, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-content>
       <div class="av-container av-home">
         <section class="av-hero av-card">
-          <span class="av-badge">Dynamic Multi-Course Platform</span>
-          <h1>Understand Concepts. Visualize Systems. Master Interviews.</h1>
-          <p>
-            AlgoVista delivers backend-driven courses, schema-based interactive visualizations,
-            and interview practice across Web, Android, and iOS.
-          </p>
-          <div class="av-hero-actions">
-            <ion-button routerLink="/courses">
-              <ion-icon slot="start" name="library-outline"></ion-icon>
-              Browse Courses
-            </ion-button>
-            <ion-button fill="outline" routerLink="/categories">
-              <ion-icon slot="start" name="grid-outline"></ion-icon>
-              Explore Categories
-            </ion-button>
-            @if (auth.canAccessAdmin()) {
-              <ion-button fill="outline" routerLink="/admin">
-                <ion-icon slot="start" name="construct-outline"></ion-icon>
-                Open Admin CMS
+          <div class="av-hero-main">
+            <span class="av-pill">
+              <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+              Dynamic Multi-Course Learning Engine
+            </span>
+            <h1>Understand Concepts. Visualize Systems. Master Interviews.</h1>
+            <p class="av-hero-copy">
+              Structured technical roadmaps, interactive step-by-step algorithm traces,
+              System Design request-flow simulators, and hands-on interview practice.
+            </p>
+            <div class="av-hero-actions">
+              <ion-button routerLink="/courses">
+                <ion-icon slot="start" name="library-outline"></ion-icon>
+                Explore Courses
               </ion-button>
-            }
+              <ion-button fill="outline" routerLink="/visualizations">
+                <ion-icon slot="start" name="pulse-outline"></ion-icon>
+                Open Visualizer
+              </ion-button>
+              @if (auth.canAccessAdmin()) {
+                <ion-button fill="clear" routerLink="/admin">
+                  <ion-icon slot="start" name="construct-outline"></ion-icon>
+                  Admin CMS
+                </ion-button>
+              }
+            </div>
+          </div>
+
+          <div class="av-hero-stats" aria-label="Platform overview">
+            <div class="av-mini-stat">
+              <span class="av-mini-num">{{ populatedCourses().length }}</span>
+              <span class="av-mini-label">Active Courses</span>
+            </div>
+            <div class="av-mini-stat">
+              <span class="av-mini-num">{{ populatedCategories().length }}</span>
+              <span class="av-mini-label">Curated Tracks</span>
+            </div>
+            <div class="av-mini-stat">
+              <span class="av-mini-num">{{ totalLessonCount() }}</span>
+              <span class="av-mini-label">Interactive Lessons</span>
+            </div>
           </div>
         </section>
 
         @if (enrolledCourses().length > 0) {
           <section>
-            <h2>Continue Learning</h2>
+            <div class="av-section-head">
+              <h2>Continue Learning</h2>
+              <a routerLink="/progress">View progress</a>
+            </div>
             <div class="av-grid">
-              @for (course of enrolledCourses(); track course.id) {
-                <ion-card class="av-item-card">
-                  <ion-card-header>
-                    <ion-card-title>{{ course.title }}</ion-card-title>
-                  </ion-card-header>
-                  <ion-card-content>
-                    <p>{{ course.shortDescription || course.description }}</p>
-                    <ion-button size="small" [routerLink]="['/courses', course.slug, 'learn']">
-                      Continue
-                    </ion-button>
-                  </ion-card-content>
-                </ion-card>
+              @for (item of enrolledCourses(); track item.course.id) {
+                <article class="av-card av-card-interactive av-course-card">
+                  <div class="av-card-top">
+                    <span class="av-pill av-pill-success">Enrolled</span>
+                    <span class="av-meta-text">{{ item.lessonCount }} lessons</span>
+                  </div>
+                  <h3>{{ item.course.title }}</h3>
+                  <p class="av-card-desc">
+                    {{ item.course.shortDescription || item.course.description }}
+                  </p>
+                  <ion-button size="small" [routerLink]="['/courses', item.course.slug, 'learn']">
+                    Resume
+                    <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+                  </ion-button>
+                </article>
               }
             </div>
           </section>
@@ -74,91 +94,109 @@ import { EmptyStateComponent } from '../../shared/components';
         <section>
           <div class="av-section-head">
             <h2>Featured Courses</h2>
-            <a routerLink="/courses">View all</a>
+            <a routerLink="/courses">All courses</a>
           </div>
 
           @if (featuredCourses().length === 0) {
             <av-empty-state
               icon="cloud-outline"
-              title="No Published Featured Courses Yet"
-              message="Publish courses from the Admin CMS (or run CatalogSeedService) to populate Featured Courses dynamically."
+              title="Courses Coming Soon"
+              message="Published courses with active lessons will appear here automatically."
             />
           } @else {
             <div class="av-grid">
-              @for (course of featuredCourses(); track course.id) {
-                <ion-card class="av-item-card">
-                  <ion-card-header>
-                    <span class="av-pill">{{ course.difficulty }}</span>
-                    <ion-card-title>{{ course.title }}</ion-card-title>
-                  </ion-card-header>
-                  <ion-card-content>
-                    <p>{{ course.shortDescription || course.description }}</p>
-                    <ion-button size="small" [routerLink]="['/courses', course.slug]">
-                      Explore Course
+              @for (item of featuredCourses(); track item.course.id) {
+                <article class="av-card av-card-interactive av-course-card">
+                  <div class="av-card-top">
+                    <span [class]="'av-pill av-pill-' + item.course.difficulty">
+                      {{ item.course.difficulty }}
+                    </span>
+                    <span class="av-meta-text">
+                      {{ item.moduleCount }} modules · {{ item.lessonCount }} lessons
+                    </span>
+                  </div>
+                  <h3>{{ item.course.title }}</h3>
+                  <p class="av-card-desc">
+                    {{ item.course.shortDescription || item.course.description }}
+                  </p>
+                  <div class="av-card-bottom">
+                    <span class="av-duration">
+                      <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                      {{ item.course.estimatedMinutes }} min
+                    </span>
+                    <ion-button size="small" [routerLink]="['/courses', item.course.slug]">
+                      Explore
+                      <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
                     </ion-button>
-                  </ion-card-content>
-                </ion-card>
+                  </div>
+                </article>
               }
             </div>
           }
         </section>
 
-        @if (categories().length > 0) {
+        @if (populatedCategories().length > 0) {
           <section>
             <div class="av-section-head">
-              <h2>Browse Categories</h2>
-              <a routerLink="/categories">All categories</a>
+              <h2>Active Categories</h2>
+              <a routerLink="/categories">View all</a>
             </div>
             <div class="av-grid">
-              @for (cat of categories().slice(0, 6); track cat.id) {
-                <ion-card class="av-item-card">
-                  <ion-card-header>
-                    <ion-card-title>{{ cat.name }}</ion-card-title>
-                  </ion-card-header>
-                  <ion-card-content>
-                    <p>{{ cat.description }}</p>
-                    <ion-button
-                      size="small"
-                      fill="outline"
-                      routerLink="/courses"
-                      [queryParams]="{ category: cat.id }"
-                    >
-                      View Courses
-                    </ion-button>
-                  </ion-card-content>
-                </ion-card>
+              @for (entry of populatedCategories(); track entry.category.id) {
+                <a
+                  class="av-card av-card-interactive av-cat-tile"
+                  [routerLink]="['/courses']"
+                  [queryParams]="{ category: entry.category.id }"
+                >
+                  <div class="av-icon-badge av-icon-badge-accent">
+                    <ion-icon [name]="entry.category.icon || 'layers-outline'" aria-hidden="true"></ion-icon>
+                  </div>
+                  <div class="av-cat-info">
+                    <div class="av-cat-title-row">
+                      <h3>{{ entry.category.name }}</h3>
+                      <span class="av-pill">{{ entry.courseCount }} course{{ entry.courseCount > 1 ? 's' : '' }}</span>
+                    </div>
+                    <p>{{ entry.category.description }}</p>
+                  </div>
+                </a>
               }
             </div>
           </section>
         }
 
-        <section class="av-grid" aria-label="Core platform pillars">
-          <ion-card class="av-item-card">
-            <ion-card-header>
-              <ion-card-title>LEARN</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              Dynamic, versioned courses, modules, topics, and block-based lessons managed from the Admin CMS.
-            </ion-card-content>
-          </ion-card>
+        <section class="av-pillars" aria-label="Core platform pillars">
+          <article class="av-card av-pillar-card">
+            <div class="av-icon-badge">
+              <ion-icon name="book-outline" aria-hidden="true"></ion-icon>
+            </div>
+            <h3>LEARN</h3>
+            <p>
+              Dynamic, versioned courses, modules, topics, and block-based lessons delivered
+              directly from the CMS.
+            </p>
+          </article>
 
-          <ion-card class="av-item-card">
-            <ion-card-header>
-              <ion-card-title>VISUALIZE</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              Reusable event-driven DSA renderers and node-and-edge System Design architecture simulators.
-            </ion-card-content>
-          </ion-card>
+          <article class="av-card av-pillar-card">
+            <div class="av-icon-badge av-icon-badge-accent">
+              <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>
+            </div>
+            <h3>VISUALIZE</h3>
+            <p>
+              Reusable step-event DSA renderers and interactive node-and-edge System Design
+              architecture simulators.
+            </p>
+          </article>
 
-          <ion-card class="av-item-card">
-            <ion-card-header>
-              <ion-card-title>PRACTICE</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              Quizzes, interview questions, and coding challenges linked to stable content IDs.
-            </ion-card-content>
-          </ion-card>
+          <article class="av-card av-pillar-card">
+            <div class="av-icon-badge">
+              <ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon>
+            </div>
+            <h3>PRACTICE</h3>
+            <p>
+              Coding problems, multi-language starter templates, and knowledge-check quizzes
+              tracked against stable IDs.
+            </p>
+          </article>
         </section>
       </div>
     </ion-content>
@@ -167,34 +205,30 @@ import { EmptyStateComponent } from '../../shared/components';
     .av-home {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 2rem;
     }
 
     .av-hero {
-      padding: 2rem;
-    }
-
-    .av-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--ion-color-primary);
-      margin-bottom: 0.5rem;
+      background: var(--av-gradient-hero), var(--av-bg-card);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.9fr);
+      gap: 1.5rem;
+      align-items: center;
     }
 
     .av-hero h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(1.6rem, 3vw, 2.35rem);
-      line-height: 1.2;
+      margin: 0.75rem 0;
+      font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
     }
 
-    .av-hero p {
-      margin: 0 0 1.25rem;
-      max-width: 65ch;
+    .av-hero-copy {
+      margin: 0 0 1.4rem;
+      max-width: 60ch;
       color: var(--av-text-secondary);
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .av-hero-actions {
@@ -203,41 +237,170 @@ import { EmptyStateComponent } from '../../shared/components';
       gap: 0.75rem;
     }
 
+    .av-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .av-mini-stat {
+      padding: 1rem 0.75rem;
+      border-radius: 14px;
+      border: 1px solid var(--av-border-subtle);
+      background: rgba(79, 70, 229, 0.06);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .av-mini-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--ion-color-primary-tint);
+    }
+
+    .av-mini-label {
+      font-size: 0.76rem;
+      color: var(--av-text-secondary);
+      font-weight: 600;
+    }
+
     .av-section-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
     }
 
     .av-section-head h2 {
       margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    .av-section-head a {
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ion-color-primary-tint);
     }
 
     .av-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
     }
 
-    .av-item-card {
-      margin: 0;
-      border-radius: var(--av-radius-lg);
-      border: 1px solid var(--av-border-subtle);
-      box-shadow: none;
+    .av-course-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
     }
 
-    .av-pill {
-      display: inline-block;
-      width: fit-content;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      padding: 0.2rem 0.5rem;
-      border-radius: 999px;
-      background: rgba(79, 70, 229, 0.12);
-      color: var(--ion-color-primary);
-      margin-bottom: 0.4rem;
+    .av-course-card h3 {
+      margin: 0.15rem 0 0;
+      font-size: 1.15rem;
+    }
+
+    .av-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .av-meta-text {
+      font-size: 0.8rem;
+      color: var(--av-text-secondary);
+      font-weight: 500;
+    }
+
+    .av-card-desc {
+      margin: 0;
+      color: var(--av-text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .av-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.4rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--av-border-subtle);
+    }
+
+    .av-duration {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--av-text-secondary);
+    }
+
+    .av-cat-tile {
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .av-cat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .av-cat-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .av-cat-title-row h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .av-cat-info p {
+      margin: 0.35rem 0 0;
+      font-size: 0.88rem;
+      color: var(--av-text-secondary);
+      line-height: 1.5;
+    }
+
+    .av-pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .av-pillar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .av-pillar-card h3 {
+      margin: 0.2rem 0 0;
+      font-size: 1.02rem;
+      letter-spacing: 0.03em;
+    }
+
+    .av-pillar-card p {
+      margin: 0;
+      color: var(--av-text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 840px) {
+      .av-hero {
+        grid-template-columns: 1fr;
+      }
     }
   `,
 })
@@ -245,14 +408,14 @@ export class HomePage {
   private readonly catalog = inject(CourseCatalogService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly categories = toSignal(
-    this.catalog.listPublishedCategories().pipe(catchError(() => of([]))),
-    { initialValue: [] },
+  protected readonly populatedCategories = toSignal(
+    this.catalog.listPopulatedCategories().pipe(catchError(() => of([] as PopulatedCategory[]))),
+    { initialValue: [] as PopulatedCategory[] },
   );
 
-  private readonly allPublishedCourses = toSignal(
-    this.catalog.listPublishedCourses().pipe(catchError(() => of([]))),
-    { initialValue: [] },
+  protected readonly populatedCourses = toSignal(
+    this.catalog.listPopulatedCourses().pipe(catchError(() => of([] as PopulatedCourse[]))),
+    { initialValue: [] as PopulatedCourse[] },
   );
 
   private readonly enrollments = toSignal(
@@ -261,11 +424,15 @@ export class HomePage {
   );
 
   protected readonly featuredCourses = computed(() =>
-    this.allPublishedCourses().filter((c) => c.featured),
+    this.populatedCourses().filter((item) => item.course.featured),
   );
 
   protected readonly enrolledCourses = computed(() => {
     const enrolledIds = new Set(this.enrollments().map((e) => e.courseId));
-    return this.allPublishedCourses().filter((c) => enrolledIds.has(c.id));
+    return this.populatedCourses().filter((item) => enrolledIds.has(item.course.id));
   });
+
+  protected readonly totalLessonCount = computed(() =>
+    this.populatedCourses().reduce((sum, item) => sum + item.lessonCount, 0),
+  );
 }

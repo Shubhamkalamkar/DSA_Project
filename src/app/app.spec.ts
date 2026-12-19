@@ -1,9 +1,12 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { AuthService } from './core/auth';
 import { App } from './app';
+
+@Component({ standalone: true, template: '<p>Dummy</p>' })
+class DummyRouteComponent {}
 
 describe('App', () => {
   let isAuthenticatedSig = signal(false);
@@ -17,7 +20,10 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideIonicAngular(),
-        provideRouter([]),
+        provideRouter([
+          { path: '', component: DummyRouteComponent },
+          { path: 'categories', component: DummyRouteComponent },
+        ]),
         {
           provide: AuthService,
           useValue: {
@@ -54,5 +60,33 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Profile');
     expect(compiled.textContent).toContain('Admin');
     expect(compiled.textContent).not.toContain('Sign In');
+  });
+
+  it('handles hardware back navigation across routes, overlays, and double-back exit at Home', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await fixture.whenStable();
+
+    await router.navigateByUrl('/categories');
+    fixture.detectChanges();
+
+    // 1. Overlay intercept takes precedence
+    const intercept = (e: Event) => e.preventDefault();
+    window.addEventListener('av-hardware-back', intercept);
+    expect(fixture.componentInstance.handleHardwareBack()).toBe(true);
+    expect(router.url).toBe('/categories');
+    window.removeEventListener('av-hardware-back', intercept);
+
+    // 2. Navigating back from /categories stays in app
+    expect(fixture.componentInstance.handleHardwareBack()).toBe(true);
+
+    // 3. On Home '/', first back shows toast & stays; second within 2s exits (returns false)
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.handleHardwareBack()).toBe(true);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Press back again to exit');
+
+    expect(fixture.componentInstance.handleHardwareBack()).toBe(false);
   });
 });

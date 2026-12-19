@@ -9,8 +9,16 @@ describe('INITIAL_SEED_CATALOG', () => {
 
     expect(INITIAL_SEED_CATALOG.categories.length).toBe(12);
     expect(INITIAL_SEED_CATALOG.courses.length).toBe(3);
-    expect(INITIAL_SEED_CATALOG.visualizations.length).toBeGreaterThanOrEqual(8);
-    expect(INITIAL_SEED_CATALOG.problems.length).toBeGreaterThanOrEqual(3);
+
+    const dsaModules = INITIAL_SEED_CATALOG.modules.filter((m) => m.courseId === 'course-dsa-roadmap');
+    const dsaLessons = INITIAL_SEED_CATALOG.lessons.filter((l) => l.courseId === 'course-dsa-roadmap');
+    const dsaVisualizations = INITIAL_SEED_CATALOG.visualizations.filter((v) => v.courseId === 'course-dsa-roadmap');
+
+    expect(dsaModules.length).toBe(20);
+    expect(dsaLessons.length).toBeGreaterThanOrEqual(20);
+    expect(INITIAL_SEED_CATALOG.visualizations.length).toBeGreaterThanOrEqual(20);
+    expect(INITIAL_SEED_CATALOG.problems.length).toBeGreaterThanOrEqual(8);
+    expect(dsaVisualizations.every((v) => Boolean(v.codeSnippet && v.events.length >= 3))).toBe(true);
 
     const categoryIds = new Set(INITIAL_SEED_CATALOG.categories.map((c) => c.id));
     const slugs = new Set<string>();

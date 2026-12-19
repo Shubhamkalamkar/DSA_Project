@@ -1,29 +1,31 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { catchError, of, tap } from 'rxjs';
-import { CategoryRepository } from '../../core/repositories';
+import { CourseCatalogService, PopulatedCategory } from '../../core/services/course-catalog.service';
 import { EmptyStateComponent } from '../../shared/components';
 
 @Component({
   selector: 'av-categories-page',
   standalone: true,
-  imports: [
-    RouterLink,
-    IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonButton,
-    EmptyStateComponent,
-  ],
+  imports: [RouterLink, IonContent, IonButton, IonIcon, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-content>
       <div class="av-container">
-        <h1>Categories & Courses</h1>
+        <header class="av-page-header">
+          <div>
+            <h1>Explore Learning Tracks</h1>
+            <p class="av-page-subtitle">
+              Only categories with active courses and lessons are shown here.
+            </p>
+          </div>
+          <ion-button fill="outline" size="small" routerLink="/courses">
+            All Courses
+            <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+          </ion-button>
+        </header>
 
         @if (loadError()) {
           <av-empty-state
@@ -32,32 +34,47 @@ import { EmptyStateComponent } from '../../shared/components';
             [message]="loadError()!"
           />
         } @else if (loading()) {
-          <p class="av-muted">Loading published categories...</p>
+          <div class="av-skeleton-grid" aria-label="Loading categories">
+            <div class="av-skeleton-card"></div>
+            <div class="av-skeleton-card"></div>
+            <div class="av-skeleton-card"></div>
+          </div>
         } @else if (categories().length === 0) {
           <av-empty-state
             icon="library-outline"
-            title="No Published Categories Yet"
-            message="Published categories streamed from CategoryRepository will appear here automatically without frontend redeployment."
+            title="No Active Categories Yet"
+            message="Categories appear here automatically as soon as they contain published courses with lessons."
           />
         } @else {
           <div class="av-category-grid">
-            @for (cat of categories(); track cat.id) {
-              <ion-card class="av-category-card">
-                <ion-card-header>
-                  <ion-card-title>{{ cat.name }}</ion-card-title>
-                </ion-card-header>
-                <ion-card-content>
-                  <p>{{ cat.description }}</p>
+            @for (entry of categories(); track entry.category.id) {
+              <article class="av-card av-card-interactive av-cat-card">
+                <div class="av-cat-head">
+                  <div class="av-icon-badge av-icon-badge-accent">
+                    <ion-icon
+                      [name]="entry.category.icon || 'layers-outline'"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </div>
+                  <span class="av-pill">
+                    {{ entry.courseCount }} course{{ entry.courseCount > 1 ? 's' : '' }}
+                  </span>
+                </div>
+
+                <h2>{{ entry.category.name }}</h2>
+                <p class="av-cat-desc">{{ entry.category.description }}</p>
+
+                <div class="av-cat-footer">
                   <ion-button
                     size="small"
-                    fill="outline"
                     routerLink="/courses"
-                    [queryParams]="{ category: cat.id }"
+                    [queryParams]="{ category: entry.category.id }"
                   >
-                    Browse Courses
+                    View Courses
+                    <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
                   </ion-button>
-                </ion-card-content>
-              </ion-card>
+                </div>
+              </article>
             }
           </div>
         }
@@ -65,36 +82,51 @@ import { EmptyStateComponent } from '../../shared/components';
     </ion-content>
   `,
   styles: `
-    h1 {
-      margin-top: 0;
-    }
-
-    .av-muted {
-      color: var(--av-text-secondary);
-    }
-
     .av-category-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 1rem;
     }
 
-    .av-category-card {
+    .av-cat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .av-cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .av-cat-card h2 {
+      margin: 0.2rem 0 0;
+      font-size: 1.15rem;
+    }
+
+    .av-cat-desc {
       margin: 0;
-      border-radius: var(--av-radius-lg);
-      border: 1px solid var(--av-border-subtle);
-      box-shadow: none;
+      color: var(--av-text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .av-cat-footer {
+      margin-top: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--av-border-subtle);
     }
   `,
 })
 export class CategoriesPage {
-  private readonly categoryRepo = inject(CategoryRepository);
+  private readonly catalog = inject(CourseCatalogService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
 
   protected readonly categories = toSignal(
-    this.categoryRepo.listCategories('published').pipe(
+    this.catalog.listPopulatedCategories().pipe(
       tap(() => this.loading.set(false)),
       catchError((err: unknown) => {
         this.loading.set(false);
@@ -103,9 +135,9 @@ export class CategoriesPage {
           detail ||
             'Connect a Firebase project or local emulator and publish categories from the Admin CMS.',
         );
-        return of([]);
+        return of([] as PopulatedCategory[]);
       }),
     ),
-    { initialValue: [] },
+    { initialValue: [] as PopulatedCategory[] },
   );
 }

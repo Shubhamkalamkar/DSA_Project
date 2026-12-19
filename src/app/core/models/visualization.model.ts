@@ -35,6 +35,8 @@ export interface VisualizationSchema<TState = Record<string, unknown>> {
   rendererType: VisualizationRendererType;
   initialState: TState;
   events: VisualizationEvent[];
+  codeSnippet?: string;
+  codeLanguage?: string;
 }
 
 export interface DiagramNode {
@@ -71,6 +73,8 @@ export interface Visualization {
   schemaVersion: number;
   initialState: Record<string, unknown>;
   events: VisualizationEvent[];
+  codeSnippet?: string;
+  codeLanguage?: string;
   explanation?: string;
   status: ContentStatus;
   version: number;

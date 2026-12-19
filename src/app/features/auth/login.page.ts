@@ -75,6 +75,8 @@ import { AuthService } from '../../core/auth';
       width: 100%;
       max-width: 440px;
       padding: 2rem;
+      border-top: 4px solid var(--ion-color-primary);
+      background: var(--av-gradient-hero), var(--av-bg-card);
     }
 
     h1 {

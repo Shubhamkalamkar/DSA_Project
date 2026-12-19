@@ -66,38 +66,57 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
           </ul>
         </div>
       } @else {
-        <div class="av-stage">
-          @switch (schema().rendererType) {
-            @case ('array') {
-              <av-array-renderer [snapshot]="snapshot()" [showBars]="false" />
+        <div
+          class="av-vis-workspace"
+          [class.av-vis-workspace-split]="codeLines().length > 0"
+        >
+          <div class="av-stage">
+            @switch (schema().rendererType) {
+              @case ('array') {
+                <av-array-renderer [snapshot]="snapshot()" [showBars]="false" />
+              }
+              @case ('sorting') {
+                <av-array-renderer [snapshot]="snapshot()" [showBars]="true" />
+              }
+              @case ('linked-list') {
+                <av-linear-structure-renderer [snapshot]="snapshot()" mode="linked-list" />
+              }
+              @case ('stack') {
+                <av-linear-structure-renderer [snapshot]="snapshot()" mode="stack" />
+              }
+              @case ('queue') {
+                <av-linear-structure-renderer [snapshot]="snapshot()" mode="queue" />
+              }
+              @case ('tree') {
+                <av-graph-tree-renderer [snapshot]="snapshot()" />
+              }
+              @case ('graph') {
+                <av-graph-tree-renderer [snapshot]="snapshot()" />
+              }
+              @case ('dp-table') {
+                <av-dp-recursion-renderer [snapshot]="snapshot()" mode="dp-table" />
+              }
+              @case ('recursion') {
+                <av-dp-recursion-renderer [snapshot]="snapshot()" mode="recursion" />
+              }
+              @default {
+                <av-architecture-diagram-renderer [snapshot]="snapshot()" />
+              }
             }
-            @case ('sorting') {
-              <av-array-renderer [snapshot]="snapshot()" [showBars]="true" />
-            }
-            @case ('linked-list') {
-              <av-linear-structure-renderer [snapshot]="snapshot()" mode="linked-list" />
-            }
-            @case ('stack') {
-              <av-linear-structure-renderer [snapshot]="snapshot()" mode="stack" />
-            }
-            @case ('queue') {
-              <av-linear-structure-renderer [snapshot]="snapshot()" mode="queue" />
-            }
-            @case ('tree') {
-              <av-graph-tree-renderer [snapshot]="snapshot()" />
-            }
-            @case ('graph') {
-              <av-graph-tree-renderer [snapshot]="snapshot()" />
-            }
-            @case ('dp-table') {
-              <av-dp-recursion-renderer [snapshot]="snapshot()" mode="dp-table" />
-            }
-            @case ('recursion') {
-              <av-dp-recursion-renderer [snapshot]="snapshot()" mode="recursion" />
-            }
-            @default {
-              <av-architecture-diagram-renderer [snapshot]="snapshot()" />
-            }
+          </div>
+
+          @if (codeLines().length > 0) {
+            <div class="av-code-trace" aria-label="Synchronized code execution">
+              @for (line of codeLines(); track $index; let idx = $index) {
+                <div
+                  class="av-code-line"
+                  [class.av-code-line-active]="snapshot().codeLine === idx + 1"
+                >
+                  <span class="av-line-num">{{ idx + 1 }}</span>
+                  <code>{{ line }}</code>
+                </div>
+              }
+            </div>
           }
         </div>
 
@@ -105,19 +124,7 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
           <strong>Explanation:</strong> {{ snapshot().explanation }}
         </div>
 
-        @if (codeLines().length > 0) {
-          <div class="av-code-trace">
-            @for (line of codeLines(); track $index; let idx = $index) {
-              <div
-                class="av-code-line"
-                [class.av-code-line-active]="snapshot().codeLine === idx + 1"
-              >
-                <span class="av-line-num">{{ idx + 1 }}</span>
-                <code>{{ line }}</code>
-              </div>
-            }
-          </div>
-        } @else if (snapshot().codeLine) {
+        @if (codeLines().length === 0 && snapshot().codeLine) {
           <p class="av-muted">Highlighted code line: {{ snapshot().codeLine }}</p>
         }
 
@@ -174,6 +181,9 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
       display: flex;
       flex-direction: column;
       gap: 0.85rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .av-vis-player.av-fullscreen {
@@ -189,11 +199,12 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .av-player-head h3 {
       margin: 0;
+      font-size: clamp(0.98rem, 2.2vw, 1.15rem);
     }
 
     .av-renderer-tag {
@@ -205,62 +216,106 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
 
     .av-head-meta {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.55rem;
     }
 
     .av-step-counter {
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--ion-color-primary-tint);
+    }
+
+    .av-vis-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (min-width: 960px) {
+      .av-vis-workspace-split {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: stretch;
+      }
     }
 
     .av-stage {
       border: 1px solid var(--av-border-subtle);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--av-bg-surface);
-      padding: 0.5rem;
+      padding: 0.55rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .av-explanation-bar {
-      padding: 0.7rem 0.9rem;
-      border-radius: 8px;
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px;
       border-left: 4px solid var(--ion-color-primary);
       background: var(--av-bg-surface);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      word-break: break-word;
     }
 
     .av-code-trace {
       border: 1px solid var(--av-border-subtle);
-      border-radius: 8px;
-      overflow: hidden;
-      font-size: 0.86rem;
+      border-radius: 12px;
+      background: var(--av-bg-surface);
+      padding-block: 0.4rem;
+      overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .av-code-line {
       display: flex;
-      gap: 0.75rem;
-      padding: 0.25rem 0.65rem;
+      align-items: baseline;
+      gap: 0.65rem;
+      padding: 0.25rem 0.75rem;
+      border-left: 3px solid transparent;
+      min-width: max-content;
+    }
+
+    .av-code-line code {
+      white-space: pre;
     }
 
     .av-code-line-active {
       background: rgba(79, 70, 229, 0.16);
-      font-weight: 600;
+      border-left-color: var(--ion-color-primary);
+      font-weight: 700;
     }
 
     .av-line-num {
       color: var(--av-text-secondary);
-      min-width: 1.5rem;
+      min-width: 1.3rem;
+      text-align: right;
+      user-select: none;
     }
 
     .av-timeline-row input[type='range'] {
       width: 100%;
+      accent-color: var(--ion-color-primary);
     }
 
     .av-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .av-speed-select {
@@ -268,7 +323,7 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .av-speed-select select {
@@ -277,6 +332,24 @@ import { LinearStructureRendererComponent } from '../renderers/linear-structure-
       border: 1px solid var(--av-border-subtle);
       background: var(--av-bg-surface);
       color: var(--av-text-primary);
+    }
+
+    @media (max-width: 600px) {
+      .av-vis-player.av-fullscreen {
+        inset: 0;
+        border-radius: 0;
+        padding: 0.85rem 0.75rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      .av-stage {
+        padding: 0.35rem;
+      }
+
+      .av-speed-select {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-end;
+      }
     }
 
     .av-error-box {
@@ -329,7 +402,23 @@ export class VisualizationPlayerComponent {
       this.currentStep.set(0);
     });
 
-    this.destroyRef.onDestroy(() => this.clearTimer());
+    const onHardwareBack = (evt: Event): void => {
+      if (this.fullscreen()) {
+        this.fullscreen.set(false);
+        evt.preventDefault();
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('av-hardware-back', onHardwareBack);
+    }
+
+    this.destroyRef.onDestroy(() => {
+      this.clearTimer();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('av-hardware-back', onHardwareBack);
+      }
+    });
   }
 
   play(): void {

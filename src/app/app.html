@@ -1,48 +1,100 @@
-<ion-app>
+<ion-app class="av-app-shell">
+  @if (splashVisible()) {
+    <div
+      class="av-splash-screen"
+      [class.av-splash-fading]="splashFading()"
+      role="status"
+      aria-label="Loading AlgoVista"
+    >
+      <div class="av-splash-glow" aria-hidden="true"></div>
+      <img src="icons/icon-192.png" alt="AlgoVista Logo" class="av-splash-logo" />
+      <h1 class="av-splash-title">AlgoVista</h1>
+      <p class="av-splash-sub">Understand Concepts. Visualize Systems.</p>
+      <div class="av-splash-loader" aria-hidden="true">
+        <div class="av-splash-loader-bar"></div>
+      </div>
+    </div>
+  }
+
   <a href="#main-content" class="av-skip-link">Skip to content</a>
 
-  <ion-header>
-    <ion-toolbar>
-      <ion-title>
-        <a routerLink="/" class="av-brand">AlgoVista</a>
-      </ion-title>
+  <ion-header class="av-header">
+    <ion-toolbar class="av-toolbar">
+      <div class="av-header-inner">
+        <a routerLink="/" class="av-brand">
+          <img src="favicon.png" alt="" class="av-brand-mark" width="36" height="36" />
+          <span class="av-brand-text">
+            <strong>AlgoVista</strong>
+            <span class="av-brand-tagline">Learn · Visualize · Practice</span>
+          </span>
+        </a>
 
-      <ion-buttons slot="end" class="av-nav-links">
-        <ion-button routerLink="/categories" routerLinkActive="av-active" class="av-desktop-only">
-          Learn
-        </ion-button>
-        <ion-button routerLink="/visualizations" routerLinkActive="av-active" class="av-desktop-only">
-          Visualize
-        </ion-button>
-        <ion-button routerLink="/practice" routerLinkActive="av-active" class="av-desktop-only">
-          Practice
-        </ion-button>
+        <nav class="av-nav-pill-group av-desktop-only" aria-label="Main navigation">
+          <a
+            routerLink="/"
+            routerLinkActive="av-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="av-nav-link"
+          >
+            <ion-icon name="home-outline" aria-hidden="true"></ion-icon>
+            <span>Home</span>
+          </a>
+          <a routerLink="/categories" routerLinkActive="av-active" class="av-nav-link">
+            <ion-icon name="library-outline" aria-hidden="true"></ion-icon>
+            <span>Learn</span>
+          </a>
+          <a routerLink="/visualizations" routerLinkActive="av-active" class="av-nav-link">
+            <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>
+            <span>Visualize</span>
+          </a>
+          <a routerLink="/practice" routerLinkActive="av-active" class="av-nav-link">
+            <ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon>
+            <span>Practice</span>
+          </a>
+        </nav>
 
-        @if (auth.canAccessAdmin()) {
-          <ion-button routerLink="/admin" routerLinkActive="av-active">Admin</ion-button>
-        }
+        <div class="av-header-actions">
+          @if (auth.canAccessAdmin()) {
+            <a routerLink="/admin" routerLinkActive="av-active" class="av-action-chip av-admin-chip">
+              <ion-icon name="construct-outline" aria-hidden="true"></ion-icon>
+              <span>Admin</span>
+            </a>
+          }
 
-        @if (auth.isAuthenticated()) {
-          <ion-button routerLink="/profile" routerLinkActive="av-active" aria-label="Profile" class="av-desktop-only">
-            <ion-icon slot="start" name="person-circle-outline"></ion-icon>
-            Profile
-          </ion-button>
-        } @else {
-          <ion-button routerLink="/auth/login" routerLinkActive="av-active" class="av-desktop-only">
-            Sign In
-          </ion-button>
-        }
+          @if (auth.isAuthenticated()) {
+            <a
+              routerLink="/profile"
+              routerLinkActive="av-active"
+              aria-label="Profile"
+              class="av-action-chip av-desktop-only"
+            >
+              <ion-icon name="person-circle-outline" aria-hidden="true"></ion-icon>
+              <span>Profile</span>
+            </a>
+          } @else {
+            <a
+              routerLink="/auth/login"
+              routerLinkActive="av-active"
+              class="av-action-chip av-cta-chip av-desktop-only"
+            >
+              <ion-icon name="log-in-outline" aria-hidden="true"></ion-icon>
+              <span>Sign In</span>
+            </a>
+          }
 
-        <ion-button
-          aria-label="Toggle color theme"
-          (click)="theme.toggleTheme()"
-        >
-          <ion-icon
-            slot="icon-only"
-            [name]="theme.mode() === 'dark' ? 'sunny-outline' : 'moon-outline'"
-          ></ion-icon>
-        </ion-button>
-      </ion-buttons>
+          <button
+            type="button"
+            aria-label="Toggle color theme"
+            class="av-theme-btn"
+            (click)="theme.toggleTheme()"
+          >
+            <ion-icon
+              [name]="theme.mode() === 'dark' ? 'sunny-outline' : 'moon-outline'"
+              aria-hidden="true"
+            ></ion-icon>
+          </button>
+        </div>
+      </div>
     </ion-toolbar>
 
     @if (!network.online()) {
@@ -52,18 +104,47 @@
     }
   </ion-header>
 
-  <div id="main-content" class="av-main-shell">
+  <main id="main-content" class="av-main-shell">
     <ion-router-outlet class="av-outlet"></ion-router-outlet>
-  </div>
+  </main>
+
+  @if (exitHintVisible()) {
+    <div class="av-exit-toast" role="status" aria-live="polite">
+      Press back again to exit AlgoVista
+    </div>
+  }
 
   <nav class="av-mobile-tabs" aria-label="Mobile navigation">
-    <a routerLink="/categories" routerLinkActive="av-mobile-active">Learn</a>
-    <a routerLink="/visualizations" routerLinkActive="av-mobile-active">Visualize</a>
-    <a routerLink="/practice" routerLinkActive="av-mobile-active">Practice</a>
+    <a
+      routerLink="/"
+      routerLinkActive="av-mobile-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <ion-icon name="home-outline" aria-hidden="true"></ion-icon>
+      <span>Home</span>
+    </a>
+    <a routerLink="/categories" routerLinkActive="av-mobile-active">
+      <ion-icon name="library-outline" aria-hidden="true"></ion-icon>
+      <span>Learn</span>
+    </a>
+    <a routerLink="/visualizations" routerLinkActive="av-mobile-active">
+      <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>
+      <span>Visualize</span>
+    </a>
+    <a routerLink="/practice" routerLinkActive="av-mobile-active">
+      <ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon>
+      <span>Practice</span>
+    </a>
     @if (auth.isAuthenticated()) {
-      <a routerLink="/profile" routerLinkActive="av-mobile-active">Profile</a>
+      <a routerLink="/profile" routerLinkActive="av-mobile-active">
+        <ion-icon name="person-circle-outline" aria-hidden="true"></ion-icon>
+        <span>Profile</span>
+      </a>
     } @else {
-      <a routerLink="/auth/login" routerLinkActive="av-mobile-active">Sign In</a>
+      <a routerLink="/auth/login" routerLinkActive="av-mobile-active">
+        <ion-icon name="log-in-outline" aria-hidden="true"></ion-icon>
+        <span>Sign In</span>
+      </a>
     }
   </nav>
 </ion-app>

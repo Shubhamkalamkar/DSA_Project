@@ -51,7 +51,8 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
   `,
   styles: `
     .av-linear-stage {
-      padding: 1.25rem;
+      padding: 0.9rem 0.75rem;
+      max-width: 100%;
       overflow-x: auto;
     }
 
@@ -67,23 +68,24 @@ import { VisualizationSnapshot } from '../core/visualization-runtime.model';
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .av-linked-unit {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
     }
 
     .av-node {
-      min-width: 68px;
-      padding: 0.6rem 0.9rem;
+      min-width: 56px;
+      padding: 0.5rem 0.75rem;
       border-radius: 10px;
       border: 2px solid var(--av-border-subtle);
       background: var(--av-bg-surface);
       text-align: center;
       font-weight: 700;
+      font-size: 0.9rem;
     }
 
     .av-node.av-active {

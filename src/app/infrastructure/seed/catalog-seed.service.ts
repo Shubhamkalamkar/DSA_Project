@@ -73,33 +73,15 @@ export class CatalogSeedService {
       throw new Error(`Seed validation failed:\n${validationErrors.join('\n')}`);
     }
 
-    for (const cat of bundle.categories) {
-      await this.categories.save(cat);
-    }
-    for (const course of bundle.courses) {
-      await this.courses.save(course);
-    }
-    for (const mod of bundle.modules) {
-      await this.modules.save(mod);
-    }
-    for (const topic of bundle.topics) {
-      await this.topics.save(topic);
-    }
-    for (const lesson of bundle.lessons) {
-      await this.lessons.save(lesson);
-    }
-    for (const vis of bundle.visualizations) {
-      await this.visualizations.save(vis);
-    }
-    for (const quiz of bundle.quizzes) {
-      await this.quizzes.saveQuiz(quiz);
-    }
-    for (const question of bundle.questions) {
-      await this.quizzes.saveQuestion(question);
-    }
-    for (const problem of bundle.problems) {
-      await this.problems.save(problem);
-    }
+    await this.saveInBatches(bundle.categories, (item) => this.categories.save(item));
+    await this.saveInBatches(bundle.courses, (item) => this.courses.save(item));
+    await this.saveInBatches(bundle.modules, (item) => this.modules.save(item));
+    await this.saveInBatches(bundle.topics, (item) => this.topics.save(item));
+    await this.saveInBatches(bundle.lessons, (item) => this.lessons.save(item));
+    await this.saveInBatches(bundle.visualizations, (item) => this.visualizations.save(item));
+    await this.saveInBatches(bundle.quizzes, (item) => this.quizzes.saveQuiz(item));
+    await this.saveInBatches(bundle.questions, (item) => this.quizzes.saveQuestion(item));
+    await this.saveInBatches(bundle.problems, (item) => this.problems.save(item));
 
     await this.auditLogs.append({
       actorId,
@@ -123,5 +105,15 @@ export class CatalogSeedService {
       quizzesSaved: bundle.quizzes.length,
       problemsSaved: bundle.problems.length,
     };
+  }
+
+  private async saveInBatches<T>(
+    items: readonly T[],
+    writer: (item: T) => Promise<unknown>,
+    batchSize = 10,
+  ): Promise<void> {
+    for (let i = 0; i < items.length; i += batchSize) {
+      await Promise.all(items.slice(i, i + batchSize).map((item) => writer(item)));
+    }
   }
 }

@@ -1,0 +1,5 @@
+Welcome to AlgoVista v1.0!
+• Complete 20-Module DSA Roadmap with detailed lessons & interview Q&As
+• Interactive DSA & System Design Visualizer with synchronized code highlighting
+• Multi-language practice problems (JavaScript, Python, Java, C++)
+• Learning progress tracking, bookmarks, dark/light themes & offline lesson caching

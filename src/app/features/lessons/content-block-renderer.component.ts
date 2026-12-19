@@ -116,6 +116,7 @@ export interface InterviewQAItem {
           <av-visualization-player
             [schema]="linkedVisualization()!"
             [title]="linkedVisualization()!.title"
+            [codeSnippet]="linkedVisualization()!.codeSnippet ?? ''"
           />
         } @else {
           <div class="av-blk-vis av-card">
@@ -134,6 +135,7 @@ export interface InterviewQAItem {
           <av-visualization-player
             [schema]="linkedVisualization()!"
             [title]="linkedVisualization()!.title"
+            [codeSnippet]="linkedVisualization()!.codeSnippet ?? ''"
           />
         } @else {
           <div class="av-blk-vis av-card">
@@ -279,6 +281,8 @@ export interface InterviewQAItem {
     .av-blk-code {
       padding: 0;
       overflow: hidden;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .av-blk-code-header {
@@ -382,6 +386,8 @@ export interface InterviewQAItem {
 
     .av-blk-table {
       overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
     }
 
     table {

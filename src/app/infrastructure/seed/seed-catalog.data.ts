@@ -251,7 +251,50 @@ export const INITIAL_SEED_CATALOG: SeedCatalogBundle = {
       status: 'published',
     },
   ],
-  lessons: [...DSA_SEED_LESSONS, ...SYSTEM_DESIGN_SEED_LESSONS],
+  lessons: [
+    ...DSA_SEED_LESSONS,
+    ...SYSTEM_DESIGN_SEED_LESSONS,
+    {
+      id: 'lesson-lld-solid-srp',
+      courseId: 'course-lld-ood',
+      moduleId: 'mod-lld-solid',
+      topicId: 'topic-lld-srp-ocp',
+      title: 'Single Responsibility & Open/Closed Principles',
+      slug: 'solid-srp-ocp',
+      description: 'Design cohesive classes that are easy to extend without modifying stable code.',
+      estimatedMinutes: 10,
+      displayOrder: 1,
+      status: 'published',
+      version: 1,
+      contentBlocks: [
+        {
+          id: 'blk-lld-1',
+          type: 'heading',
+          order: 1,
+          data: { text: 'Why SOLID Matters in Low-Level Design', level: 2 },
+        },
+        {
+          id: 'blk-lld-2',
+          type: 'paragraph',
+          order: 2,
+          data: {
+            text: 'Single Responsibility Principle (SRP) keeps each class focused on one reason to change, while Open/Closed Principle (OCP) lets you add new behavior via abstractions rather than rewriting existing conditionals.',
+          },
+        },
+        {
+          id: 'blk-lld-3',
+          type: 'keyTakeaways',
+          order: 3,
+          data: {
+            items: [
+              'Separate business rules, persistence, and presentation concerns',
+              'Depend on interfaces and polymorphism for extensible designs',
+            ],
+          },
+        },
+      ],
+    },
+  ],
   visualizations: [...DSA_SEED_VISUALIZATIONS, ...SYSTEM_DESIGN_SEED_VISUALIZATIONS],
   quizzes: [...SYSTEM_DESIGN_SEED_QUIZZES],
   questions: [...SYSTEM_DESIGN_SEED_QUESTIONS],
