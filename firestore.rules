@@ -13,6 +13,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isOwnDocOrPrefix(docId) {
+      return isSignedIn() && (
+        (resource != null && resource.data.userId == request.auth.uid) ||
+        (resource == null && docId.matches(request.auth.uid + '_.*'))
+      );
+    }
+
     function hasRole(role) {
       return isSignedIn() && request.auth.token.role == role;
     }
@@ -118,7 +125,8 @@ service cloud.firestore {
     }
 
     match /userEnrollments/{enrollmentId} {
-      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isOwnDocOrPrefix(enrollmentId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if isSignedIn()
         && resource.data.userId == request.auth.uid
@@ -126,7 +134,8 @@ service cloud.firestore {
     }
 
     match /userProgress/{progressId} {
-      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isOwnDocOrPrefix(progressId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if isSignedIn()
         && resource.data.userId == request.auth.uid
@@ -134,7 +143,8 @@ service cloud.firestore {
     }
 
     match /bookmarks/{bookmarkId} {
-      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isOwnDocOrPrefix(bookmarkId);
+      allow list, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
     }
 

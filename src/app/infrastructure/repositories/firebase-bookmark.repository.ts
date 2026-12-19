@@ -5,7 +5,7 @@ import {
   collectionData,
   deleteDoc,
   doc,
-  getDoc,
+  getDocs,
   query,
   setDoc,
   where,
@@ -39,9 +39,9 @@ export class FirebaseBookmarkRepository extends BookmarkRepository {
   ): Promise<boolean> {
     const id = `${userId}_${contentType}_${contentId}`;
     const ref = doc(this.firestore, `bookmarks/${id}`);
-    const snap = await getDoc(ref);
+    const snaps = await getDocs(query(this.collectionRef, where('userId', '==', userId)));
 
-    if (snap.exists()) {
+    if (snaps.docs.some((d) => d.id === id)) {
       await deleteDoc(ref);
       return false;
     }

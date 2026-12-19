@@ -4,7 +4,6 @@ import {
   collection,
   collectionData,
   doc,
-  getDoc,
   query,
   setDoc,
   where,
@@ -35,16 +34,6 @@ export class FirebaseProgressRepository extends ProgressRepository {
   async enroll(userId: string, courseId: string): Promise<UserEnrollment> {
     const id = `${userId}_${courseId}`;
     const ref = doc(this.firestore, `userEnrollments/${id}`);
-    const existing = await getDoc(ref);
-    if (existing.exists()) {
-      const data = existing.data() as Record<string, unknown>;
-      return {
-        ...(data as unknown as UserEnrollment),
-        id,
-        enrolledAt: toIsoTimestamp(data['enrolledAt']),
-      };
-    }
-
     const record: UserEnrollment = {
       id,
       userId,
@@ -52,7 +41,9 @@ export class FirebaseProgressRepository extends ProgressRepository {
       enrolledAt: new Date().toISOString(),
       status: 'active',
     };
-    await setDoc(ref, stripUndefined(record as unknown as Record<string, unknown>));
+    await setDoc(ref, stripUndefined(record as unknown as Record<string, unknown>), {
+      merge: true,
+    });
     return record;
   }
 
