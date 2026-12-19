@@ -105,8 +105,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
     title: 'Binary Search, Bounds & Search on Answer',
     slug: 'binary-search-bounds',
     description:
-      'Master sorted-array binary search, overflow-free midpoint calculation, first/last occurrence bounds, and monotonic predicate search.',
-    estimatedMinutes: 20,
+      'Learn Binary Search from zero—why halving beats linear scan, exact dry runs on sorted arrays, overflow-safe midpoint, and monotonic search on answers.',
+    estimatedMinutes: 22,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -115,7 +115,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         id: 'blk-bs-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Why Binary Search Cuts Work Logarithmically' },
+        data: { text: '1. From Zero: The Phonebook / Guessing-Game Intuition' },
       },
       {
         id: 'blk-bs-2',
@@ -123,8 +123,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 2,
         data: {
           paragraphs: [
-            'Linear search checks elements one by one in O(N) time. Whenever data obeys a sorted order—or more generally, a monotonic True/False condition—checking the middle element eliminates half of the remaining candidates in a single comparison.',
-            'Because each step divides N by 2, at most ceil(log2(N)) + 1 comparisons are needed: searching 1,000,000 items takes at most 20 steps instead of 1,000,000.',
+            'Imagine someone picks a secret number between 1 and 100 and only tells you "Too high", "Too low", or "Correct!". Guessing 1, 2, 3... one by one (Linear Search) might take 100 guesses. Instead, guessing 50 immediately rules out half the numbers! Then guessing 25 or 75 rules out half again — finding ANY secret number in at most 7 guesses.',
+            'Binary Search works on the exact same principle whenever data is sorted (or obeys a monotonic No..No..Yes..Yes rule). Checking the middle index eliminates half of the remaining candidates in O(1), giving O(log N) total runtime: 1,000,000 items take at most 20 comparisons!',
           ],
         },
       },
@@ -133,13 +133,12 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         type: 'stepByStep',
         order: 3,
         data: {
-          title: 'Bug-Free Closed Interval [l, r] Template',
+          title: 'Concrete Dry Run: Search target = 23 in [2, 5, 8, 12, 16, 23, 38, 56]',
           steps: [
-            'Initialize l = 0 and r = nums.length - 1.',
-            'Loop while l <= r (inclusive interval means 1-element [k, k] is still tested).',
-            'Compute mid = l + Math.floor((r - l) / 2) to avoid 32-bit signed integer overflow.',
-            'If nums[mid] === target, return mid immediately (or store ans and keep shrinking for bounds).',
-            'If nums[mid] < target, discard left half including mid: l = mid + 1; else r = mid - 1.',
+            'Start l = 0, r = 7 (search window covers indices 0..7).',
+            'Step 1: mid = 0 + floor((7 - 0)/2) = 3. arr[3] = 12. Since 12 < 23, everything at index <= 3 is too small -> set l = mid + 1 = 4.',
+            'Step 2: Now window is [4..7]. mid = 4 + floor((7 - 4)/2) = 5. arr[5] = 23 == target -> return index 5!',
+            'Notice: we found 23 in just 2 comparisons instead of 6!',
           ],
         },
       },
@@ -157,12 +156,12 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         type: 'comparisonTable',
         order: 5,
         data: {
-          headers: ['Variant', 'Loop Guard', 'Right Shrink', 'Use Case'],
+          headers: ['Variant', 'Loop Guard', 'Shrink Rule', 'Beginner Use Case'],
           rows: [
-            { cells: ['Exact Match', 'l <= r', 'r = mid - 1', 'Unique sorted array lookup'] },
-            { cells: ['Lower Bound', 'l < r', 'r = mid', 'First index where a[i] >= target'] },
-            { cells: ['Upper Bound', 'l < r', 'r = mid', 'First index where a[i] > target'] },
-            { cells: ['Search on Answer', 'l <= r', 'Depends on feasibility', 'Minimize max capacity (Koko/Ship)'] },
+            { cells: ['Exact Match', 'l <= r', 'l = mid + 1 / r = mid - 1', 'Return index if target exists, else -1'] },
+            { cells: ['Lower Bound', 'l < r', 'r = mid / l = mid + 1', 'First index where arr[i] >= target'] },
+            { cells: ['Upper Bound', 'l < r', 'r = mid / l = mid + 1', 'First index where arr[i] > target'] },
+            { cells: ['Binary Search on Answer', 'l <= r', 'Save ans = mid, try tighter', 'Min ship capacity / eating speed Koko'] },
           ],
         },
       },
@@ -172,7 +171,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 6,
         data: {
           language: 'python',
-          code: 'def binary_search(nums: list[int], target: int) -> int:\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        mid = l + (r - l) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            l = mid + 1\n        else:\n            r = mid - 1\n    return -1',
+          code: 'def binary_search(nums: list[int], target: int) -> int:\n    l, r = 0, len(nums) - 1\n    while l <= r:  # <= ensures a 1-element [k, k] window is still checked\n        mid = l + (r - l) // 2  # Overflow-safe midpoint\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            l = mid + 1  # Target must lie strictly to the right\n        else:\n            r = mid - 1  # Target must lie strictly to the left\n    return -1',
         },
       },
       {
@@ -180,9 +179,9 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         type: 'callout',
         order: 7,
         data: {
-          variant: 'tip',
-          title: 'Search Space Pattern Beyond Arrays',
-          text: 'Any question asking "What is the minimum speed / capacity / days such that check(x) becomes feasible?" can be solved by binary searching the answer range [minPossible, maxPossible].',
+          variant: 'warning',
+          title: 'Why l = mid + 1 Instead of l = mid?',
+          text: 'Writing `l = mid` in a `while (l <= r)` loop causes an INFINITE LOOP when `l === r` and `nums[mid] !== target`! Always exclude `mid` (`mid + 1` / `mid - 1`) in exact-match `l <= r` loops.',
         },
       },
       {
@@ -223,8 +222,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
     title: 'Sorting Algorithms: Quadratic, O(N log N) & Stability',
     slug: 'sorting-algorithms',
     description:
-      'Compare Bubble, Insertion, Merge, and Quick Sort—understanding inversions, partitioning, and time/space guarantees.',
-    estimatedMinutes: 25,
+      'Start sorting from zero—learn Bubble/Insertion intuition, how Merge Sort & Quick Sort reach O(N log N), and when stability matters.',
+    estimatedMinutes: 26,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -233,7 +232,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         id: 'blk-sort-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Why Sorting Unlocks Harder Problems' },
+        data: { text: '1. From Zero: Why Sorting Is the Gateway to Clean Algorithms' },
       },
       {
         id: 'blk-sort-2',
@@ -241,23 +240,22 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 2,
         data: {
           paragraphs: [
-            'Sorting transforms unordered collections into monotonic sequences, enabling O(log N) binary search, O(N) two-pointer sweeps, duplicate grouping, and greedy interval scheduling.',
-            'No comparison-based sort can beat Omega(N log N) in the worst case because N! permutations require at least log2(N!) comparisons in a binary decision tree.',
+            'Sorting arranges messy data into ascending or descending order so finding duplicates, picking Top-K, running Binary Search, or merging overlapping intervals becomes effortless.',
+            'Simple sorts (like Bubble Sort comparing neighbors or Insertion Sort inserting playing cards into a sorted hand) take O(N^2) time because elements move one slot at a time. Divide-and-Conquer sorts (Merge Sort & Quick Sort) split the array in half recursively (log N levels) and merge/partition linearly at each level -> O(N log N)!',
           ],
         },
       },
       {
         id: 'blk-sort-3',
-        type: 'comparisonTable',
+        type: 'stepByStep',
         order: 3,
         data: {
-          headers: ['Algorithm', 'Best', 'Average', 'Worst', 'Space', 'Stable'],
-          rows: [
-            { cells: ['Bubble Sort', 'O(N)', 'O(N^2)', 'O(N^2)', 'O(1)', 'Yes'] },
-            { cells: ['Insertion Sort', 'O(N)', 'O(N^2)', 'O(N^2)', 'O(1)', 'Yes'] },
-            { cells: ['Merge Sort', 'O(N log N)', 'O(N log N)', 'O(N log N)', 'O(N)', 'Yes'] },
-            { cells: ['Quick Sort', 'O(N log N)', 'O(N log N)', 'O(N^2)', 'O(log N)', 'No'] },
-            { cells: ['Counting Sort', 'O(N + K)', 'O(N + K)', 'O(N + K)', 'O(K)', 'Yes'] },
+          title: 'Visualizing How Each Family Works on [29, 10, 14, 37, 13]',
+          steps: [
+            'Bubble Sort: Walks left-to-right swapping out-of-order neighbors so the largest value "bubbles" to the rightmost slot each pass.',
+            'Insertion Sort: Builds a sorted prefix on the left and slides each new element backward into its exact spot (very fast when nearly sorted!).',
+            'Merge Sort: Splits [29, 10] and [14, 37, 13] until size 1, then zips two sorted lists cleanly together in O(N).',
+            'Quick Sort: Picks a pivot (e.g., 14), puts smaller values left [10, 13] and larger right [29, 37], then recurses on both sides.',
           ],
         },
       },
@@ -272,15 +270,16 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
       },
       {
         id: 'blk-sort-5',
-        type: 'stepByStep',
+        type: 'comparisonTable',
         order: 5,
         data: {
-          title: 'Choosing the Right Sort in Production & Interviews',
-          steps: [
-            'Use Insertion Sort for tiny slices (N <= 16) or nearly sorted streams where inversions are low.',
-            'Use Merge Sort when worst-case O(N log N) and stability are non-negotiable (e.g., sorting objects or linked lists).',
-            'Use Randomized Quick Sort (or Introsort / Timsort) for cache-friendly in-place primitive sorting.',
-            'Use Counting / Radix Sort when keys are small integers within a tight range K.',
+          headers: ['Algorithm', 'Best', 'Average', 'Worst', 'Extra Space', 'Stable'],
+          rows: [
+            { cells: ['Bubble Sort', 'O(N)', 'O(N^2)', 'O(N^2)', 'O(1)', 'Yes'] },
+            { cells: ['Insertion Sort', 'O(N)', 'O(N^2)', 'O(N^2)', 'O(1)', 'Yes'] },
+            { cells: ['Merge Sort', 'O(N log N)', 'O(N log N)', 'O(N log N)', 'O(N)', 'Yes'] },
+            { cells: ['Quick Sort', 'O(N log N)', 'O(N log N)', 'O(N^2)', 'O(log N)', 'No'] },
+            { cells: ['Counting Sort', 'O(N + K)', 'O(N + K)', 'O(N + K)', 'O(K)', 'Yes'] },
           ],
         },
       },
@@ -290,18 +289,28 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 6,
         data: {
           language: 'java',
-          code: 'void mergeSort(int[] a, int l, int r) {\n  if (l >= r) return;\n  int m = l + (r - l) / 2;\n  mergeSort(a, l, m);\n  mergeSort(a, m + 1, r);\n  merge(a, l, m, r);\n}',
+          code: 'void mergeSort(int[] a, int l, int r) {\n  if (l >= r) return; // Base case: 0 or 1 element is already sorted\n  int m = l + (r - l) / 2;\n  mergeSort(a, l, m);     // Sort left half\n  mergeSort(a, m + 1, r); // Sort right half\n  merge(a, l, m, r);      // Zip two sorted halves in O(N)\n}',
         },
       },
       {
         id: 'blk-sort-7',
-        type: 'keyTakeaways',
+        type: 'callout',
         order: 7,
         data: {
+          variant: 'tip',
+          title: 'What Does "Stable Sort" Mean?',
+          text: 'Suppose two students both scored 90 ("Aman" came before "Neha"). A STABLE sort guarantees Aman stays before Neha after sorting by score — crucial when sorting tables by multiple columns (e.g., sort by name, then by grade).',
+        },
+      },
+      {
+        id: 'blk-sort-8',
+        type: 'keyTakeaways',
+        order: 8,
+        data: {
           items: [
-            'Stability preserves relative order of equal keys—essential for multi-column sorting.',
-            'Timsort (Python/Java objects) blends Merge Sort + Insertion Sort for O(N) on real-world runs.',
-            'Quickselect borrows Quick Sort partitioning to find the K-th element in O(N) average time.',
+            'O(N^2) sorts are fine for N <= 2,000; always use O(N log N) for large N.',
+            'Built-in sorts use Timsort (Python/Java objects) or Introsort (C++), giving O(N log N).',
+            'Counting / Bucket Sort beats O(N log N) when keys are small bounded integers.',
           ],
         },
       },
@@ -315,8 +324,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
     title: 'Hash Maps, Collision Handling & O(1) Complement Lookup',
     slug: 'hashing-and-hash-tables',
     description:
-      'Learn how hash functions map arbitrary keys to array buckets, resolve collisions cleanly, and turn O(N^2) lookups into O(N).',
-    estimatedMinutes: 20,
+      'Understand Hash Tables from scratch—how keys jump straight to array slots in O(1), what collisions are, and the Two-Sum complement trick.',
+    estimatedMinutes: 22,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -325,7 +334,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         id: 'blk-hash-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. From Arbitrary Keys to Array Indices in O(1)' },
+        data: { text: '1. From Zero: Instant Coat-Check Tickets (O(1) Lookup)' },
       },
       {
         id: 'blk-hash-2',
@@ -333,33 +342,57 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 2,
         data: {
           paragraphs: [
-            'A Hash Table pairs a deterministic hash function h(key) % capacity with an underlying bucket array. Because different keys can map to the same slot (a collision), implementations use either Separate Chaining (linked lists or balanced trees per bucket) or Open Addressing (linear/quadratic probing inside the array).',
-            'When the load factor (size / capacity) crosses ~0.75, the table doubles capacity and rehashes entries, maintaining O(1) amortized insertions and lookups.',
+            'Imagine checking your coat at a concert: instead of scanning 1,000 coats to find yours, a hash function converts your name/key into a numbered cubby slot (`index = hash(key) % capacity`), so storing or retrieving takes O(1) constant time!',
+            'What if two different keys land on the exact same slot number (like `11 % 5 = 1` and `21 % 5 = 1`)? That is called a Collision. Hash tables resolve collisions either by hanging a small chain/bucket at slot 1 (Separate Chaining) or stepping to the next open slot (Open Addressing / Linear Probing).',
           ],
         },
       },
       {
         id: 'blk-hash-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
         data: {
-          title: 'Interactive Trace: Hash Map Bucket Mapping & Two-Sum Lookup',
-          visualizationId: 'vis-dsa-hashing',
+          title: 'Dry Run: Solve Unsorted Two Sum [2, 11, 7, 15], target = 9 in ONE Pass',
+          steps: [
+            'Instead of a slow O(N^2) double loop asking "which j adds with i to 9?", flip the question: "If I am at x, I ALREADY know my exact needed partner is need = 9 - x!"',
+            'i = 0 (val 2): need = 9 - 2 = 7. Is 7 in seen map? No -> record seen[2] = 0.',
+            'i = 1 (val 11): need = 9 - 11 = -2. Not in seen -> record seen[11] = 1.',
+            'i = 2 (val 7): need = 9 - 7 = 2. Is 2 in seen? YES at index 0! Return [0, 2] immediately!',
+          ],
         },
       },
       {
         id: 'blk-hash-4',
-        type: 'code',
+        type: 'visualization',
         order: 4,
         data: {
-          language: 'javascript',
-          code: 'function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}',
+          title: 'Interactive Trace: Hash Bucket Mapping & Collision Probing',
+          visualizationId: 'vis-dsa-hashing',
         },
       },
       {
         id: 'blk-hash-5',
-        type: 'interviewQuestions',
+        type: 'code',
         order: 5,
+        data: {
+          language: 'javascript',
+          code: 'function twoSum(nums, target) {\n  // Map stores value -> index for O(1) complement checks\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) {\n      return [seen.get(need), i]; // Found complement earlier in the array!\n    }\n    seen.set(nums[i], i);\n  }\n  return [];\n}',
+        },
+      },
+      {
+        id: 'blk-hash-6',
+        type: 'callout',
+        order: 6,
+        data: {
+          variant: 'tip',
+          title: 'When Should Your Brain Shout "Use a HashMap!"?',
+          text: 'Whenever an O(N^2) loop searches earlier elements for "equals X", "counts frequency", "checks seen before", or "groups by key", a HashMap / HashSet almost always drops time from O(N^2) to O(N)!',
+        },
+      },
+      {
+        id: 'blk-hash-7',
+        type: 'interviewQuestions',
+        order: 7,
         data: {
           items: [
             {
@@ -368,17 +401,17 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
                 'If a poor hash function or adversarial keys collide into the same bucket, lookup scans the entire chain. Java HashMap mitigates this by converting long chains (>8 nodes) into balanced Red-Black Trees for O(log N) worst-case.',
             },
             {
-              question: 'What are the most common HashMap problem patterns in interviews?',
+              question: 'Why check seen.has(need) BEFORE inserting nums[i] into the map?',
               answer:
-                'Complement lookup (Two Sum), frequency counting (Anagrams/Top-K), prefix-sum + map (Subarray Sum Equals K), and grouping by canonical signature.',
+                'So an element cannot match with ITSELF (e.g., nums = [3, 4], target = 6 must NOT return [0, 0]!). Checking first ensures two distinct indices.',
             },
           ],
         },
       },
       {
-        id: 'blk-hash-6',
+        id: 'blk-hash-8',
         type: 'practiceProblem',
-        order: 6,
+        order: 8,
         data: {
           title: 'Practice Problem: Two Sum',
           problemSlug: 'two-sum',
@@ -394,8 +427,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
     title: 'Recursion, Recurrence Trees & Call Stack Unwinding',
     slug: 'recursion-and-call-stack',
     description:
-      'Trace recursive stack frames step by step, eliminate infinite recursion with base cases, and optimize overlapping calls.',
-    estimatedMinutes: 22,
+      'Demystify recursion for beginners—nested Russian dolls analogy, Base Case + Transition, call stack unwinding, and avoiding Stack Overflow.',
+    estimatedMinutes: 24,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -404,7 +437,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         id: 'blk-rec-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. The Two Pillars of Every Recursive Function' },
+        data: { text: '1. From Zero: Russian Nesting Dolls & Paused Sticky Notes' },
       },
       {
         id: 'blk-rec-2',
@@ -412,48 +445,63 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 2,
         data: {
           paragraphs: [
-            'Recursion solves a problem by reducing it to strictly smaller instances of itself until reaching a trivial Base Case. Every active invocation receives its own isolated Stack Frame storing parameters, local variables, and the return address.',
-            'Thinking recursively means applying the "Leap of Faith": assume f(n - 1) returns the exact right result for the smaller input, then write only the combination step for n.',
+            'Recursion simply means a function calls ITSELF on a strictly smaller piece of the same problem — just like opening a Russian doll only to find a smaller doll inside until you reach the tiniest solid doll (the Base Case).',
+            'When `factorial(4)` calls `factorial(3)`, `factorial(4)` does NOT disappear! The computer pauses `factorial(4)` on the Call Stack like a bookmark ("waiting for 4 * result of f(3)"), runs `factorial(3)`, and only resumes `4 * ...` once the smaller call finishes and unwinds!',
           ],
         },
       },
       {
         id: 'blk-rec-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'Dry Run: How factorial(4) Goes Down and Unwinds Up',
+          steps: [
+            'Down phase (Stack grows): factorial(4) pauses -> factorial(3) pauses -> factorial(2) pauses -> factorial(1).',
+            'Base Case hit! factorial(1) immediately returns 1 without calling deeper.',
+            'Unwind 1: factorial(2) receives 1, computes 2 * 1 = 2, returns 2.',
+            'Unwind 2: factorial(3) receives 2, computes 3 * 2 = 6, returns 6.',
+            'Unwind 3: factorial(4) receives 6, computes 4 * 6 = 24, returns 24 to caller!',
+          ],
+        },
+      },
+      {
+        id: 'blk-rec-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: Call Stack Push & Unwind for factorial(4)',
           visualizationId: 'vis-dsa-recursion',
         },
       },
       {
-        id: 'blk-rec-4',
-        type: 'callout',
-        order: 4,
-        data: {
-          variant: 'warning',
-          title: 'Stack Overflow Risk',
-          text: 'Each recursive frame consumes stack memory (typically a few MB total per thread). Linear recursion deeper than ~10,000 frames can overflow; convert deep linear chains to an explicit loop or stack.',
-        },
-      },
-      {
         id: 'blk-rec-5',
-        type: 'code',
+        type: 'callout',
         order: 5,
         data: {
-          language: 'cpp',
-          code: 'long long factorial(int n) {\n  if (n <= 1) return 1; // Base case\n  return n * factorial(n - 1); // Recursive transition\n}',
+          variant: 'warning',
+          title: 'Two Golden Rules to Prevent Infinite Recursion (Stack Overflow)',
+          text: '1) Always write a clear Base Case that stops calling itself (e.g., if n <= 1 return 1). 2) Every recursive call MUST move strictly closer to the Base Case (n -> n - 1). Deep chains >10,000 frames overflow stack RAM — use a loop instead.',
         },
       },
       {
         id: 'blk-rec-6',
-        type: 'keyTakeaways',
+        type: 'code',
         order: 6,
         data: {
+          language: 'cpp',
+          code: 'long long factorial(int n) {\n  // 1. Base case: smallest known answer stops recursion\n  if (n <= 1) return 1;\n\n  // 2. Recursive step: trust factorial(n - 1) and multiply by n\n  return n * factorial(n - 1);\n}',
+        },
+      },
+      {
+        id: 'blk-rec-7',
+        type: 'keyTakeaways',
+        order: 7,
+        data: {
           items: [
-            'Work done BEFORE the recursive call runs top-down (pre-order); work AFTER runs bottom-up (post-order).',
-            'Space complexity equals maximum call-stack depth, not total number of calls.',
-            'Repeating subtrees in naive recursion (like Fibonacci) signal an immediate opportunity for DP memoization.',
+            'Every recursion needs a Base Case (stop condition) + Smaller Subproblem transition.',
+            'Space complexity equals maximum call-stack depth (O(N) for linear chains, O(log N) for balanced halves).',
+            'If a recurrence branches into overlapping calls (like fib(n-1) + fib(n-2)), cache results with DP memoization!',
           ],
         },
       },
@@ -467,8 +515,8 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
     title: 'Backtracking: Choose, Explore, Unchoose & Pruning',
     slug: 'backtracking-decision-trees',
     description:
-      'Generate subsets, permutations, and constraint solutions by navigating an implicit state-space tree.',
-    estimatedMinutes: 24,
+      'Master Backtracking easily—think of exploring maze corridors, dropping breadcrumbs, undoing bad turns ("pop"), and generating all subsets/permutations.',
+    estimatedMinutes: 25,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -477,7 +525,7 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         id: 'blk-bt-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Backtracking = DFS on an Implicit Decision Tree' },
+        data: { text: '1. From Zero: Walking a Maze & Erasing Dead-End Steps' },
       },
       {
         id: 'blk-bt-2',
@@ -485,33 +533,58 @@ export const DSA_ALGORITHMS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] =
         order: 2,
         data: {
           paragraphs: [
-            'Backtracking incrementally builds candidate solutions one decision at a time and abandons ("backtracks" from) any partial candidate the instant it cannot yield a valid completion.',
-            'Unlike brute-force enumeration, a single mutating path buffer is shared across branches: Choose an option -> Explore deeper -> Unchoose (undo) before trying the next sibling.',
+            'Imagine exploring a maze to list every exit path. At each fork you turn left, walk down the hall; when you hit a wall (or finish a valid path), you walk BACK to the fork, erase that turn from your notebook (`path.pop()`), and try turning right instead!',
+            'That 3-step dance — **Choose -> Explore -> Unchoose** — is Backtracking. Instead of creating thousands of separate arrays, one single `path` array is shared cleanly across every branch.',
           ],
         },
       },
       {
         id: 'blk-bt-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'Dry Run: Generate All 4 Subsets of [1, 2]',
+          steps: [
+            'Start at index i = 0 with path = []. We have two choices for 1: INCLUDE it or SKIP it.',
+            'Include 1 -> path = [1], move to i = 1. Include 2 -> path = [1, 2] (leaf! save copy [1, 2]).',
+            'Unchoose 2 (`path.pop()`) -> back to [1]. Now SKIP 2 -> leaf [1] (save [1]).',
+            'Unchoose 1 (`path.pop()`) -> back to []. Now SKIP 1, explore i = 1 -> saves [2] and [].',
+            'Result: [[1, 2], [1], [2], []] — every combination generated with O(N) stack depth!',
+          ],
+        },
+      },
+      {
+        id: 'blk-bt-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: Subsets of [1, 2] Decision Tree DFS',
           visualizationId: 'vis-dsa-backtracking',
         },
       },
       {
-        id: 'blk-bt-4',
+        id: 'blk-bt-5',
         type: 'code',
-        order: 4,
+        order: 5,
         data: {
           language: 'python',
-          code: 'def subsets(nums: list[int]) -> list[list[int]]:\n    res, path = [], []\n    def dfs(i: int) -> None:\n        if i == len(nums):\n            res.append(path.copy())\n            return\n        path.append(nums[i])   # Choose\n        dfs(i + 1)             # Explore\n        path.pop()             # Unchoose\n        dfs(i + 1)             # Skip branch\n    dfs(0)\n    return res',
+          code: 'def subsets(nums: list[int]) -> list[list[int]]:\n    res, path = [], []\n    def dfs(i: int) -> None:\n        if i == len(nums):\n            res.append(path.copy())  # IMPORTANT: save a snapshot copy!\n            return\n        path.append(nums[i])   # 1. Choose nums[i]\n        dfs(i + 1)             # 2. Explore deeper\n        path.pop()             # 3. Unchoose (undo for next branch)\n        dfs(i + 1)             # Explore skip branch\n    dfs(0)\n    return res',
         },
       },
       {
-        id: 'blk-bt-5',
+        id: 'blk-bt-6',
+        type: 'callout',
+        order: 6,
+        data: {
+          variant: 'warning',
+          title: 'Classic Bug: res.append(path) Without Copying!',
+          text: 'Because `path` is mutated (`pop()`) after each branch finishes, pushing `path` directly stores a reference that ends up empty `[]` at the end! Always clone `path.copy()` / `[...path]`.',
+        },
+      },
+      {
+        id: 'blk-bt-7',
         type: 'comparisonTable',
-        order: 5,
+        order: 7,
         data: {
           headers: ['Problem', 'Choice at Each Depth', 'Branching / Time', 'Pruning / Dedup Rule'],
           rows: [

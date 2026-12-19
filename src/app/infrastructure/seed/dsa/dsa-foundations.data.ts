@@ -141,21 +141,22 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     title: 'Problem Decomposition, Loop Invariants & Max Scan',
     slug: 'problem-decomposition-loop-invariants',
     description:
-      'Build rock-solid coding intuition using loop invariants, dry runs, and boundary checks before writing syntax.',
-    estimatedMinutes: 12,
+      'Start DSA from zero: learn how programs break problems into variables, loops, invariants, and step-by-step dry runs before writing a single line of code.',
+    estimatedMinutes: 16,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-f-1', type: 'heading', order: 1, data: { text: 'How Top Engineers Approach Any DSA Problem', level: 2 } },
+      { id: 'blk-f-1', type: 'heading', order: 1, data: { text: '1. Starting From Zero: What Does Problem Solving Actually Mean?', level: 2 } },
       {
         id: 'blk-f-2',
         type: 'richText',
         order: 2,
         data: {
           paragraphs: [
-            'Before jumping into code, strong problem solvers establish a loop invariant — a property that holds true before, during, and after every iteration. For example, when scanning an array to find the maximum element, the invariant is: "best holds the largest value seen in indices [0 .. i-1]."',
-            'Tracing small inputs by hand catches off-by-one errors (i < n vs i <= n), empty-input edge cases, and negative-number initialization bugs (initializing max = 0 fails on [-5, -2, -9]!).',
+            'If you are completely new to Data Structures and Algorithms (DSA), think of an algorithm simply as a crystal-clear recipe: given an input (like a list of exam scores), follow exact rules step by step until you guarantee the right answer.',
+            'Imagine flipping through 50 scorecards one by one to find the highest score. You do not remember all 50 cards at once — you just keep ONE sticky note in your hand called "bestSoFar". Whenever a new card beats your sticky note, you cross out the old score and write the new one. That single sticky note is a variable, and checking cards one by one is a loop!',
+            'In engineering terms, this rule is called a Loop Invariant: a promise that stays true at every single iteration ("best always equals the largest number seen among indices 0..i-1"). Once your invariant is rock-solid, edge cases stop surprising you.',
           ],
         },
       },
@@ -164,25 +165,30 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
         type: 'stepByStep',
         order: 3,
         data: {
-          title: '5-Step Problem Solving Framework',
+          title: 'Concrete Dry Run: Find Max in [12, 45, 7, 62, 31]',
           steps: [
-            'Clarify input types, size constraints (n <= 10^5?), and edge cases (empty array, duplicates, negatives).',
-            'Identify a brute-force baseline first so correctness is crystal clear.',
-            'Spot repeated work (nested loops, redundant lookups) and choose a better data structure.',
-            'Define your loop invariant and dry-run on a 4–5 element sample.',
-            'Analyze final Time and Space complexity.',
+            'Guard empty input first: if array length is 0, stop early so we never read arr[0] out of bounds.',
+            'Initialize best = arr[0] = 12 (never initialize best = 0, because negative arrays like [-10, -3] would wrongly output 0!).',
+            'i = 1 (value 45): Is 45 > 12? Yes -> update best = 45.',
+            'i = 2 (value 7): Is 7 > 45? No -> keep best = 45.',
+            'i = 3 (value 62): Is 62 > 45? Yes -> update best = 62.',
+            'i = 4 (value 31): Is 31 > 62? No -> loop finishes and returns 62.',
           ],
         },
       },
-      { id: 'blk-f-4', type: 'visualization', order: 4, data: { title: 'Find Maximum Element Trace', visualizationId: 'vis-dsa-fundamentals' } },
+      { id: 'blk-f-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: Watch "best" Update Step by Step', visualizationId: 'vis-dsa-fundamentals' } },
       {
         id: 'blk-f-5',
-        type: 'callout',
+        type: 'comparisonTable',
         order: 5,
         data: {
-          variant: 'warning',
-          title: 'Classic Pitfall: Initializing Max to 0',
-          text: 'Never initialize best = 0 when searching for a maximum. If all numbers are negative (e.g. [-12, -4, -9]), returning 0 produces a wrong answer. Always initialize best = arr[0] after checking arr.length > 0.',
+          headers: ['Concept', 'Plain English Meaning', 'Why Beginners Need It'],
+          rows: [
+            { cells: ['Dry Run', 'Tracing variables on paper with 4–5 numbers', 'Catches off-by-one bugs (< vs <=) before running code'] },
+            { cells: ['Loop Invariant', 'Statement true after every loop step', 'Proves your loop actually solves the problem'] },
+            { cells: ['Edge Case', 'Tiny/weird valid input ([], [5], negatives)', '90% of failed submissions happen on boundary inputs'] },
+            { cells: ['Stack vs Heap', 'Fast local call memory vs long-lived objects', 'Explains why variables vanish or persist across calls'] },
+          ],
         },
       },
       {
@@ -191,18 +197,47 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
         order: 6,
         data: {
           language: 'javascript',
-          code: 'function findMax(nums) {\n  if (nums.length === 0) throw new Error("Empty array");\n  let best = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] > best) best = nums[i];\n  }\n  return best;\n}',
+          code: 'function findMax(nums) {\n  // 1. Always guard against empty inputs first\n  if (!Array.isArray(nums) || nums.length === 0) {\n    throw new Error("Array must contain at least 1 number");\n  }\n\n  // 2. Seed best with the very first element (handles negative values safely)\n  let best = nums[0];\n\n  // 3. Scan indices 1 .. n-1 and preserve the invariant\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] > best) {\n      best = nums[i];\n    }\n  }\n  return best;\n}',
         },
       },
       {
         id: 'blk-f-7',
-        type: 'keyTakeaways',
+        type: 'callout',
         order: 7,
         data: {
+          variant: 'warning',
+          title: 'Beginner Mistake #1: Hardcoding 0 or Writing Code Before Tracing',
+          text: 'Never start typing code the instant you read a problem. Spend 2 minutes solving ONE small example manually on paper (like [12, 45, 7]) and test at least two tricky cases: 1 single element [9] and all negatives [-8, -2, -15].',
+        },
+      },
+      {
+        id: 'blk-f-8',
+        type: 'interviewQuestions',
+        order: 8,
+        data: {
           items: [
-            'Loop invariants turn guesswork into provably correct loops',
-            'Always guard empty inputs and negative values in initializers',
-            'Dry-run index boundaries [0 .. n-1] before running code',
+            {
+              question: 'What is the difference between off-by-one errors i < n and i <= n?',
+              answer:
+                'Arrays are 0-indexed: valid slots in an array of length n are 0 through n - 1. Writing i <= n accesses arr[n], which is undefined in JS or an out-of-bounds crash/bug in Python/Java/C++.',
+            },
+            {
+              question: 'Why solve brute-force first even if we want an optimal solution?',
+              answer:
+                'Brute-force makes the exact definition of the answer undeniable. Once you see the nested loop or repeated work in brute-force, optimizing becomes pattern matching instead of guessing.',
+            },
+          ],
+        },
+      },
+      {
+        id: 'blk-f-9',
+        type: 'keyTakeaways',
+        order: 9,
+        data: {
+          items: [
+            'Always define what your variable tracks at every step (the invariant).',
+            'Test empty [], single-element [x], duplicate [5, 5], and negative [-9, -1] inputs.',
+            'Understand the brute-force logic cleanly before optimizing.',
           ],
         },
       },
@@ -216,53 +251,103 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     title: 'Mastering Big-O Time & Space Complexity',
     slug: 'mastering-big-o-time-space-complexity',
     description:
-      'Learn how operation counts scale with input size N and how to deduce the required algorithm directly from problem constraints.',
-    estimatedMinutes: 14,
+      'Understand Big-O from scratch—why some loops finish in 20 steps while others take hours—and how to read constraints like N <= 10^5.',
+    estimatedMinutes: 18,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-c-1', type: 'heading', order: 1, data: { text: 'Why Big-O Measures Growth, Not Seconds', level: 2 } },
+      { id: 'blk-c-1', type: 'heading', order: 1, data: { text: '1. Real-Life Analogy: Finding a Word in a Dictionary', level: 2 } },
       {
         id: 'blk-c-2',
-        type: 'paragraph',
+        type: 'richText',
         order: 2,
         data: {
-          text: 'Wall-clock execution time depends on CPU speed, compiler optimizations, and background load. Big-O expresses how the number of basic operations grows as input size n approaches infinity, dropping constant factors and lower-order terms.',
+          paragraphs: [
+            'Suppose a dictionary has 1,000,000 words and you want to find "Recursion". If you check page 1, page 2, page 3 one by one, you might inspect 1,000,000 pages — that scales linearly with input size N, written O(N).',
+            'Instead, you open straight to the middle! Because words are alphabetical, you instantly eliminate 500,000 pages in ONE glance, then 250,000, then 125,000... You reach "Recursion" in just 20 splits — that scales logarithmically, written O(log N)!',
+            'Big-O does NOT measure seconds (which vary by laptop/phone); it counts how fast work grows as input N grows large. Drop constants like O(2N) -> O(N) and keep only the fastest-growing term: O(N^2 + N) -> O(N^2).',
+          ],
         },
       },
       {
         id: 'blk-c-3',
-        type: 'comparisonTable',
+        type: 'stepByStep',
         order: 3,
         data: {
-          headers: ['Constraint (N)', 'Max Acceptable Complexity', 'Typical Techniques'],
-          rows: [
-            { cells: ['N <= 10^8', 'O(1) or O(log N)', 'Math formula, Binary Search, Bitwise ops'] },
-            { cells: ['N <= 10^6', 'O(N)', 'Two Pointers, Sliding Window, Hash Map'] },
-            { cells: ['N <= 10^5', 'O(N log N)', 'Sorting, Heaps, Merge Sort, Binary Search on Answer'] },
-            { cells: ['N <= 10^3', 'O(N^2)', 'Nested loops, 2D DP tables'] },
-            { cells: ['N <= 20', 'O(2^N) or O(N!)', 'Backtracking, Subsets, Bitmask DP'] },
+          title: 'How to Instantly Read Time Complexity from Loops',
+          steps: [
+            'Single math expression or array index lookup arr[i] -> O(1) Constant Time.',
+            'Loop multiplying/dividing counter by 2 (while n > 1: n /= 2) -> O(log N) Logarithmic Time.',
+            'Single loop scanning 0 .. N-1 (even two separate loops back-to-back) -> O(N) Linear Time.',
+            'Sorting N elements or running Binary Search inside a loop of N items -> O(N log N).',
+            'Nested loop (for i in N: for j in N:) comparing every pair -> O(N^2) Quadratic Time.',
           ],
         },
       },
-      { id: 'blk-c-4', type: 'visualization', order: 4, data: { title: 'O(N) Scan vs O(log N) Halving Trace', visualizationId: 'vis-dsa-complexity' } },
+      { id: 'blk-c-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: Linear Scan vs Logarithmic Halving', visualizationId: 'vis-dsa-complexity' } },
       {
         id: 'blk-c-5',
-        type: 'interviewQuestions',
+        type: 'comparisonTable',
         order: 5,
+        data: {
+          headers: ['Input Limit (N)', 'Max Safe Complexity', 'Ops at Max N (~10^8/sec)', 'Go-To Patterns'],
+          rows: [
+            { cells: ['N <= 10^8', 'O(1) or O(log N)', '~27 ops', 'Math formula, Binary Search, Bitwise ops'] },
+            { cells: ['N <= 10^6', 'O(N)', '1,000,000 ops', 'Two Pointers, Sliding Window, Hash Map'] },
+            { cells: ['N <= 10^5', 'O(N log N)', '~1.7 x 10^6 ops', 'Sorting, Heaps, Merge Sort, Binary Search on Answer'] },
+            { cells: ['N <= 10^3', 'O(N^2)', '1,000,000 ops', 'Nested loops, 2D DP tables'] },
+            { cells: ['N <= 20', 'O(2^N) or O(N!)', '~10^6 ops', 'Backtracking, Subsets, Permutations'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-c-6',
+        type: 'code',
+        order: 6,
+        data: {
+          language: 'python',
+          code: '# O(N^2): nested loops over same N items\ndef has_duplicate_slow(nums):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] == nums[j]:\n                return True\n    return False\n\n# O(N) Time, O(N) Space: trade a bit of RAM for huge speed\ndef has_duplicate_fast(nums):\n    seen = set()\n    for x in nums:\n        if x in seen:\n            return True\n        seen.add(x)\n    return False',
+        },
+      },
+      {
+        id: 'blk-c-7',
+        type: 'callout',
+        order: 7,
+        data: {
+          variant: 'tip',
+          title: 'Secret Trick: Deduce the Algorithm Before Solving',
+          text: 'Always check N in constraints first! If N <= 10^5, an O(N^2) solution does 10^10 operations and WILL Time Limit Exceed (TLE). You immediately know the problem requires O(N) or O(N log N)!',
+        },
+      },
+      {
+        id: 'blk-c-8',
+        type: 'interviewQuestions',
+        order: 8,
         data: {
           items: [
             {
               question: 'Why is dynamic array push (append) O(1) amortized instead of O(N)?',
               answer:
-                'Although resizing doubles capacity in O(N), doubling happens at powers of 2 (1, 2, 4, 8...). Total copies over N pushes are < 2N, so average cost per push is O(1).',
+                'Although resizing doubles capacity in O(N), doubling only triggers at powers of 2 (1, 2, 4, 8...). Total copies across N pushes stay below 2N, so average work per push is O(1).',
             },
             {
-              question: 'Does recursion take O(1) space if we allocate no arrays?',
+              question: 'What is Space Complexity — does it include input size?',
               answer:
-                'No. Each active recursive call adds a frame to the call stack, so depth D consumes O(D) auxiliary stack space.',
+                'Auxiliary Space measures ONLY the extra memory your algorithm allocates (hash maps, new arrays, recursion call stack), excluding the input array itself.',
             },
+          ],
+        },
+      },
+      {
+        id: 'blk-c-9',
+        type: 'keyTakeaways',
+        order: 9,
+        data: {
+          items: [
+            'Drop constants and non-dominant terms when reporting Big-O.',
+            'N <= 10^5 forbids O(N^2); look for O(N log N) sorting or O(N) hashing/pointers.',
+            'Time-Space Tradeoff: extra O(N) memory (Set/Map) often cuts O(N^2) time down to O(N).',
           ],
         },
       },
@@ -273,51 +358,90 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     courseId: 'course-dsa-roadmap',
     moduleId: 'mod-dsa-arrays',
     topicId: 'topic-dsa-array-basics',
-    title: 'Two-Pointer Technique & In-Place Array Patterns',
+    title: 'Arrays, Two-Pointer Technique & Sliding Window',
     slug: 'two-pointer-technique-arrays',
     description:
-      'Use opposite-end and same-direction pointers to solve pair sums, partitioning, and deduplication in O(N) time and O(1) extra space.',
-    estimatedMinutes: 15,
+      'Learn how arrays live contiguously in RAM and master Two Pointers + Sliding Window to eliminate slow nested loops.',
+    estimatedMinutes: 22,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-a-1', type: 'heading', order: 1, data: { text: 'Eliminating Nested Loops with Two Pointers', level: 2 } },
+      { id: 'blk-a-1', type: 'heading', order: 1, data: { text: '1. What Is an Array & Why Is Access Instant O(1)?', level: 2 } },
       {
         id: 'blk-a-2',
         type: 'richText',
         order: 2,
         data: {
           paragraphs: [
-            'Arrays store elements contiguously in memory, giving O(1) random access by index. A brute-force search over all pairs (i, j) takes O(N^2) time because it checks every combination blindly.',
-            'When an array is sorted, placing pointer L at the start and pointer R at the end lets us discard an entire row or column of pairs in a single step: if arr[L] + arr[R] < target, moving L right strictly increases the sum; if > target, moving R left strictly decreases it.',
+            'Think of an array like numbered lockers lined up right next to each other in a school hallway (slot 0, slot 1, slot 2...). Because every locker sits side-by-side in RAM, the computer jumps directly to locker #47 using simple math: startAddress + (47 * elementBytes) in O(1) instant time!',
+            'The catch? Inserting or deleting in the middle shifts every locker to the right or left in O(N) time. And if you need to check pairs or contiguous subarrays, naive nested loops waste O(N^2) work.',
+            'Two Pointers & Sliding Window fix that by moving pointers smartly instead of restarting from scratch every step!',
           ],
         },
       },
-      { id: 'blk-a-3', type: 'visualization', order: 3, data: { title: 'Two-Pointer Sorted Pair Sum Trace', visualizationId: 'vis-array-compare-swap' } },
       {
-        id: 'blk-a-4',
+        id: 'blk-a-3',
+        type: 'stepByStep',
+        order: 3,
+        data: {
+          title: 'Concrete Dry Run: Sorted Two Pointers on [2, 7, 11, 15], target = 9',
+          steps: [
+            'Place L = 0 (value 2) at leftmost smallest number and R = 3 (value 15) at rightmost largest number.',
+            'Sum = 2 + 15 = 17 > 9. Because array is sorted, any partner with 15 is too big! Shrink R -> 2.',
+            'Now L = 0 (2), R = 2 (11): Sum = 2 + 11 = 13 > 9 -> shrink R -> 1.',
+            'Now L = 0 (2), R = 1 (7): Sum = 2 + 7 = 9 == target -> Found pair [0, 1] in 3 steps!',
+          ],
+        },
+      },
+      { id: 'blk-a-4', type: 'visualization', order: 4, data: { title: 'Two-Pointer Sorted Pair Sum Trace', visualizationId: 'vis-array-compare-swap' } },
+      {
+        id: 'blk-a-5',
+        type: 'comparisonTable',
+        order: 5,
+        data: {
+          headers: ['Array Pattern', 'How Pointers Move', 'Time / Space', 'Classic Examples'],
+          rows: [
+            { cells: ['Opposite-End Pointers', 'L = 0, R = n - 1 walk inward', 'O(N) / O(1)', 'Sorted Two Sum, Container With Most Water'] },
+            { cells: ['Fast & Slow (Same Dir)', 'Read scans ahead, Write builds result', 'O(N) / O(1)', 'Remove Duplicates, Move Zeroes'] },
+            { cells: ['Sliding Window', 'Expand R, shrink L when rule breaks', 'O(N) / O(1)', 'Max Sum Subarray K, Longest Unique Substring'] },
+            { cells: ['Prefix Sum', 'pre[i] = sum(0..i) precomputed once', 'O(N) build, O(1) query', 'Range Sum Queries, Subarray Sum = K'] },
+          ],
+        },
+      },
+      { id: 'blk-a-6', type: 'visualization', order: 6, data: { title: 'Sliding Window Fixed-Size Sum Trace', visualizationId: 'vis-dsa-sliding-window' } },
+      {
+        id: 'blk-a-7',
         type: 'code',
-        order: 4,
+        order: 7,
         data: {
           language: 'python',
-          code: 'def two_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []',
+          code: 'def two_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1   # Need a bigger sum -> move left up\n        else:\n            right -= 1  # Need a smaller sum -> move right down\n    return []',
         },
       },
-      { id: 'blk-a-5', type: 'visualization', order: 5, data: { title: 'Sliding Window Fixed-Size Sum Trace', visualizationId: 'vis-dsa-sliding-window' } },
       {
-        id: 'blk-a-6',
+        id: 'blk-a-8',
+        type: 'callout',
+        order: 8,
+        data: {
+          variant: 'warning',
+          title: 'Two Pointers Pair-Sum Requires Sorted Order!',
+          text: 'Never use L/R inward pointers on an UNSORTED array for Two Sum — moving L or R only guarantees monotonic increase/decrease when sorted. For unsorted Two Sum, either use a Hash Map in O(N) or sort a copy of (value, originalIndex) pairs.',
+        },
+      },
+      {
+        id: 'blk-a-9',
         type: 'keyTakeaways',
-        order: 6,
+        order: 9,
         data: {
           items: [
-            'Sorted Two Pointers finds pair targets in O(N) time and O(1) space',
-            'Sliding Window maintains a running aggregate instead of re-summing k elements',
-            'For unsorted Two Sum, pair hashing gives O(N) time using O(N) space',
+            'O(1) index lookup makes arrays unbeatable when positions are known.',
+            'Sorted Two Pointers eliminates O(N^2) pair search down to O(N) time and O(1) space.',
+            'Sliding Window reuses previous window sums (add entering right, subtract leaving left).',
           ],
         },
       },
-      { id: 'blk-a-7', type: 'practiceProblem', order: 7, data: { title: 'Solve Two Sum', problemSlug: 'two-sum' } },
+      { id: 'blk-a-10', type: 'practiceProblem', order: 10, data: { title: 'Solve Two Sum', problemSlug: 'two-sum' } },
     ],
   },
   {
@@ -328,42 +452,82 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     title: 'String Immutability, Palindromes & Frequency Arrays',
     slug: 'string-immutability-palindromes',
     description:
-      'Avoid accidental O(N^2) string concatenation, check palindromes with two pointers, and count character frequencies in O(1) space.',
-    estimatedMinutes: 12,
+      'Learn how strings work in memory, why repeated "+=" slows programs down to O(N^2), and how to solve palindromes and anagrams cleanly.',
+    estimatedMinutes: 18,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-str-1', type: 'heading', order: 1, data: { text: 'Strings Under the Hood', level: 2 } },
+      { id: 'blk-str-1', type: 'heading', order: 1, data: { text: '1. Strings Under the Hood: Characters + Immutability', level: 2 } },
       {
         id: 'blk-str-2',
         type: 'richText',
         order: 2,
         data: {
           paragraphs: [
-            'In Java, Python, and JavaScript, strings are immutable: concatenating s += ch inside a loop allocates a brand-new string of length k on every iteration, turning a linear loop into O(N^2). Always collect characters in a mutable buffer (list/StringBuilder/array) and join once.',
-            'For lowercase English letters (a–z), a fixed integer array of size 26 acts as an O(1)-space frequency map for anagram and sliding-window problems.',
+            'Under the hood, a string is simply an array of character codes (ASCII/Unicode: \'a\' = 97, \'b\' = 98, ..., \'z\' = 122). That means subtracting \'a\' from any lowercase letter (`ch - \'a\'`) maps every letter neatly to an array slot 0..25!',
+            'Wait—there is one giant trap for newcomers: in JavaScript, Python, and Java, strings are IMMUTABLE (read-only once created). Writing `res += ch` inside a loop of N steps copies the ENTIRE string on every step (`1 + 2 + ... + N`), secretly turning a linear loop into O(N^2)! Always push characters into an array/StringBuilder and join once at the end.',
           ],
         },
       },
-      { id: 'blk-str-3', type: 'visualization', order: 3, data: { title: 'Two-Pointer Palindrome Trace', visualizationId: 'vis-dsa-palindrome' } },
       {
-        id: 'blk-str-4',
-        type: 'code',
-        order: 4,
+        id: 'blk-str-3',
+        type: 'stepByStep',
+        order: 3,
         data: {
-          language: 'java',
-          code: 'boolean isPalindrome(String s) {\n  int l = 0, r = s.length() - 1;\n  while (l < r) {\n    if (s.charAt(l) != s.charAt(r)) return false;\n    l++; r--;\n  }\n  return true;\n}',
+          title: 'Dry Run: Check If "racecar" Is a Palindrome',
+          steps: [
+            'A palindrome reads identically forward and backward (e.g., "racecar", "madam").',
+            'Start l = 0 (\'r\') and r = 6 (\'r\'). Both match -> move l = 1, r = 5.',
+            'Compare s[1] (\'a\') == s[5] (\'a\') -> match -> move l = 2, r = 4.',
+            'Compare s[2] (\'c\') == s[4] (\'c\') -> match -> move l = 3, r = 3.',
+            'Loop condition l < r becomes false at middle \'e\'. All outer pairs matched -> return true!',
+          ],
+        },
+      },
+      { id: 'blk-str-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: Two-Pointer Palindrome "racecar"', visualizationId: 'vis-dsa-palindrome' } },
+      {
+        id: 'blk-str-5',
+        type: 'comparisonTable',
+        order: 5,
+        data: {
+          headers: ['String Problem Type', 'Best Data Structure', 'Time / Space'],
+          rows: [
+            { cells: ['Palindrome Check', 'Left/Right Two Pointers', 'O(N) / O(1)'] },
+            { cells: ['Valid Anagram', '26-int frequency count array', 'O(N) / O(1)'] },
+            { cells: ['Longest Substring Without Repeats', 'Sliding Window + last-seen index map', 'O(N) / O(K)'] },
+            { cells: ['Building String in Loop', 'Array + join() / StringBuilder', 'O(N) / O(N)'] },
+          ],
         },
       },
       {
-        id: 'blk-str-5',
+        id: 'blk-str-6',
+        type: 'code',
+        order: 6,
+        data: {
+          language: 'java',
+          code: 'boolean isAnagram(String s, String t) {\n  if (s.length() != t.length()) return false;\n  int[] freq = new int[26]; // Slots 0..25 for a..z\n  for (int i = 0; i < s.length(); i++) {\n    freq[s.charAt(i) - \'a\']++; // Add s character\n    freq[t.charAt(i) - \'a\']--; // Subtract t character\n  }\n  for (int count : freq) {\n    if (count != 0) return false;\n  }\n  return true;\n}',
+        },
+      },
+      {
+        id: 'blk-str-7',
+        type: 'callout',
+        order: 7,
+        data: {
+          variant: 'tip',
+          title: 'Fast ASCII Index Trick: char - \'a\'',
+          text: 'Whenever constraints say "lowercase English letters only", replace heavy HashMaps with a simple 26-element array indexed by `charCode - 97` (or `c - \'a\'`). It uses constant O(1) memory and avoids hashing overhead.',
+        },
+      },
+      {
+        id: 'blk-str-8',
         type: 'keyTakeaways',
-        order: 5,
+        order: 8,
         data: {
           items: [
-            'Use StringBuilder / list + join instead of repeated string += in loops',
-            '26-slot array outperforms hash maps for lowercase ASCII frequency counting',
+            'Never concatenate immutable strings repeatedly inside a loop (`+=` causes O(N^2)).',
+            'Mirror/palindrome questions almost always yield to inward two pointers or center expansion.',
+            'Anagrams reduce to verifying identical character counts across two strings.',
           ],
         },
       },
@@ -374,42 +538,105 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     courseId: 'course-dsa-roadmap',
     moduleId: 'mod-dsa-linked-lists',
     topicId: 'topic-dsa-linked-lists',
-    title: 'Linked List Reversal & Fast/Slow Pointers',
+    title: 'Linked Lists: Pointer Rewiring & Fast/Slow Pointers',
     slug: 'linked-list-reversal-fast-slow',
     description:
-      'Master pointer rewiring without losing references, dummy head nodes, and Floyd’s cycle detection.',
-    estimatedMinutes: 14,
+      'Understand nodes & pointers visually from scratch—learn why insertion is O(1), how in-place reversal works step-by-step, and Floyd’s cycle detection.',
+    estimatedMinutes: 20,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-ll-1', type: 'heading', order: 1, data: { text: 'Safe Pointer Manipulation', level: 2 } },
+      { id: 'blk-ll-1', type: 'heading', order: 1, data: { text: '1. Real-Life Analogy: Train Cars vs Numbered Lockers', level: 2 } },
       {
         id: 'blk-ll-2',
-        type: 'paragraph',
+        type: 'richText',
         order: 2,
         data: {
-          text: 'Unlike arrays, linked lists do not support O(1) index access, but inserting or removing a known node takes O(1) pointer updates. The golden rule when reversing links: always save curr.next BEFORE overwriting curr.next = prev.',
+          paragraphs: [
+            'If an array is like numbered lockers side by side, a Linked List is like a treasure hunt or train coaches connected by hooks: each Node stores only two things — `val` (its data) and `next` (the memory address of the next coach).',
+            'Because coaches can sit anywhere in RAM, you cannot jump straight to the 5th coach in O(1); you MUST start at `head` and follow `.next` pointers one hop at a time in O(N). On the flip side, hooking in or unhooking a coach once you are standing beside it only takes O(1) pointer updates with zero shifting!',
+          ],
         },
       },
-      { id: 'blk-ll-3', type: 'visualization', order: 3, data: { title: 'Linked List Traversal & Reversal Trace', visualizationId: 'vis-dsa-linked-list' } },
       {
-        id: 'blk-ll-4',
-        type: 'code',
-        order: 4,
+        id: 'blk-ll-3',
+        type: 'stepByStep',
+        order: 3,
         data: {
-          language: 'cpp',
-          code: 'ListNode* reverseList(ListNode* head) {\n  ListNode* prev = nullptr;\n  ListNode* curr = head;\n  while (curr != nullptr) {\n    ListNode* nxt = curr->next;\n    curr->next = prev;\n    prev = curr;\n    curr = nxt;\n  }\n  return prev;\n}',
+          title: 'Hand Trace: Reverse 10 -> 20 -> 30 -> NULL Without Losing Nodes',
+          steps: [
+            'Start with two pointers: prev = NULL (nothing reversed yet) and curr = 10.',
+            'Iteration 1: FIRST save nxt = curr.next (20) so we do not lose the rest of the chain! Now rewire 10.next = prev (NULL). Shift prev = 10, curr = 20.',
+            'Iteration 2: Save nxt = 30. Rewire 20.next = 10. Shift prev = 20, curr = 30.',
+            'Iteration 3: Save nxt = NULL. Rewire 30.next = 20. Shift prev = 30, curr = NULL.',
+            'curr reached NULL -> stop! Return prev (30), which now leads 30 -> 20 -> 10 -> NULL.',
+          ],
         },
       },
+      { id: 'blk-ll-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: Linked List Pointer Reversal', visualizationId: 'vis-dsa-linked-list' } },
       {
         id: 'blk-ll-5',
-        type: 'callout',
+        type: 'comparisonTable',
         order: 5,
         data: {
+          headers: ['Operation / Pattern', 'Array', 'Singly Linked List', 'Why'],
+          rows: [
+            { cells: ['Access k-th element', 'O(1)', 'O(N)', 'Arrays compute offset; lists walk k hops'] },
+            { cells: ['Insert at front', 'O(N)', 'O(1)', 'Lists just update head pointer'] },
+            { cells: ['Find middle node', 'Index n/2', 'Fast (2x) & Slow (1x)', 'When Fast reaches end, Slow sits at middle'] },
+            { cells: ['Detect cycle', 'N/A', 'Fast & Slow meet', 'Tortoise & Hare lap each other inside loop'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-ll-6',
+        type: 'code',
+        order: 6,
+        data: {
+          language: 'cpp',
+          code: 'ListNode* reverseList(ListNode* head) {\n  ListNode* prev = nullptr;\n  ListNode* curr = head;\n  while (curr != nullptr) {\n    ListNode* nxt = curr->next; // 1. Save remaining list before cutting!\n    curr->next = prev;          // 2. Flip arrow backward\n    prev = curr;                // 3. Advance prev\n    curr = nxt;                 // 4. Advance curr\n  }\n  return prev; // New head\n}',
+        },
+      },
+      {
+        id: 'blk-ll-7',
+        type: 'callout',
+        order: 7,
+        data: {
           variant: 'tip',
-          title: 'Dummy Node Pattern',
-          text: 'Whenever the head itself might be deleted or merged (e.g., Merge Two Sorted Lists), create a sentinel dummy node before head and return dummy.next to eliminate null-head special cases.',
+          title: 'Dummy Sentinel Node Eliminates Head Edge Cases',
+          text: 'Whenever deleting nodes or merging two lists might replace `head`, create `dummy = new Node(0, head)` and track `tail = dummy`. At the end simply return `dummy.next` — no messy `if (head == null)` branches needed!',
+        },
+      },
+      {
+        id: 'blk-ll-8',
+        type: 'interviewQuestions',
+        order: 8,
+        data: {
+          items: [
+            {
+              question: 'What is the #1 bug beginners make when deleting or reversing nodes?',
+              answer:
+                'Calling `curr.next = prev` BEFORE saving `curr.next` in a temporary `nxt` variable—this permanently disconnects the rest of the linked list.',
+            },
+            {
+              question: 'How does Floyd’s Fast/Slow pointer find a cycle in O(1) space?',
+              answer:
+                'Slow moves 1 step and Fast moves 2 steps. If there is no cycle, Fast hits null. If there is a cycle, Fast gains 1 node per step inside the loop and must collide with Slow without needing a HashSet.',
+            },
+          ],
+        },
+      },
+      {
+        id: 'blk-ll-9',
+        type: 'keyTakeaways',
+        order: 9,
+        data: {
+          items: [
+            'Always save `nxt = curr.next` BEFORE overwriting `curr.next`.',
+            'Use a dummy node whenever the head node itself could change.',
+            'Fast (2 steps) + Slow (1 step) solves Find Middle and Cycle Detection in O(N) time, O(1) space.',
+          ],
         },
       },
     ],
@@ -419,35 +646,90 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     courseId: 'course-dsa-roadmap',
     moduleId: 'mod-dsa-stacks',
     topicId: 'topic-dsa-stack-lifo',
-    title: 'Stacks, Balanced Parentheses & Monotonic Patterns',
+    title: 'Stacks: LIFO Matching & Monotonic Stack Patterns',
     slug: 'stack-operations-valid-parentheses',
     description:
-      'Use LIFO stacks for nested bracket parsing, undo history, and O(N) Next Greater Element monotonic scans.',
-    estimatedMinutes: 13,
+      'Learn Stacks from zero—real-world plate stack analogy, LIFO push/pop operations, Valid Parentheses walkthrough, and Monotonic Stacks.',
+    estimatedMinutes: 18,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-stk-h', type: 'heading', order: 1, data: { text: 'Last-In, First-Out (LIFO) Semantics', level: 2 } },
+      { id: 'blk-stk-1', type: 'heading', order: 1, data: { text: '1. Real-Life Analogy: Stack of Dinner Plates (LIFO)', level: 2 } },
       {
-        id: 'blk-stk-p',
-        type: 'paragraph',
+        id: 'blk-stk-2',
+        type: 'richText',
         order: 2,
         data: {
-          text: 'A stack restricts insertions (push) and removals (pop) to a single end called the top, guaranteeing O(1) operations. Whenever a problem asks you to match the most recently opened item first (parentheses, HTML tags, function calls), a stack is the natural fit.',
+          paragraphs: [
+            'Picture a stack of dinner plates in a cafeteria. You always place a clean plate on TOP (`push`), and when someone takes a plate, they grab the TOP plate (`pop`) — never pulling from the bottom! That rule is called LIFO: Last-In, First-Out.',
+            'Why is LIFO everywhere in software? Your browser Back button, Ctrl+Z Undo history, and every programming language’s Function Call Stack use a stack! In DSA, whenever you must pair something with the MOST RECENT unresolved opening item (like brackets "{[()]}"), a stack gives instant O(1) matching.',
+          ],
         },
       },
-      { id: 'blk-stk-1', type: 'visualization', order: 3, data: { title: 'Balanced Parentheses "{[()]}" Trace', visualizationId: 'vis-stack-ops' } },
       {
-        id: 'blk-stk-c',
+        id: 'blk-stk-3',
+        type: 'stepByStep',
+        order: 3,
+        data: {
+          title: 'Dry Run: Validate "{[()]}" Step by Step',
+          steps: [
+            'Read "{": opening bracket -> push "{". Stack is ["{"].',
+            'Read "[": opening bracket -> push "[". Stack is ["{", "["].',
+            'Read "(": opening bracket -> push "(". Stack is ["{", "[", "("].',
+            'Read ")": closing bracket! Pop top -> "(". Does "(" match ")"? Yes!',
+            'Read "]": pop top -> "[". Matches "]"! Stack is ["{"].',
+            'Read "}": pop top -> "{". Matches "}"! Stack is now EMPTY -> Valid (true)!',
+          ],
+        },
+      },
+      { id: 'blk-stk-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: Balanced Parentheses Stack', visualizationId: 'vis-stack-ops' } },
+      {
+        id: 'blk-stk-5',
+        type: 'comparisonTable',
+        order: 5,
+        data: {
+          headers: ['Operation / Pattern', 'Time', 'What It Does'],
+          rows: [
+            { cells: ['push(x)', 'O(1)', 'Adds x onto the top of stack'] },
+            { cells: ['pop()', 'O(1)', 'Removes & returns the top element'] },
+            { cells: ['peek() / top()', 'O(1)', 'Reads top element without removing it'] },
+            { cells: ['Monotonic Stack', 'O(N)', 'Each item pushed & popped <= 1x to find Next Greater Element'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-stk-6',
         type: 'code',
-        order: 4,
+        order: 6,
         data: {
           language: 'javascript',
-          code: 'function isValid(s) {\n  const pairs = { ")": "(", "]": "[", "}": "{" };\n  const stack = [];\n  for (const ch of s) {\n    if (ch === "(" || ch === "[" || ch === "{") stack.push(ch);\n    else if (stack.pop() !== pairs[ch]) return false;\n  }\n  return stack.length === 0;\n}',
+          code: 'function isValid(s) {\n  // Map every closing bracket to its matching opener\n  const match = { ")": "(", "]": "[", "}": "{" };\n  const stack = [];\n\n  for (const ch of s) {\n    if (ch === "(" || ch === "[" || ch === "{") {\n      stack.push(ch);\n    } else {\n      // Stack empty OR top does not match -> invalid immediately\n      if (stack.length === 0 || stack.pop() !== match[ch]) {\n        return false;\n      }\n    }\n  }\n  // Valid ONLY if every opened bracket was closed\n  return stack.length === 0;\n}',
         },
       },
-      { id: 'blk-stk-2', type: 'practiceProblem', order: 5, data: { title: 'Valid Parentheses', problemSlug: 'valid-parentheses' } },
+      {
+        id: 'blk-stk-7',
+        type: 'callout',
+        order: 7,
+        data: {
+          variant: 'warning',
+          title: 'Two Classic Bracket Edge Cases',
+          text: '1) Input "((" leaves stack non-empty at the end -> must check `stack.length === 0`, NOT `return true`! 2) Input ")" tries to pop an empty stack -> check `stack.length === 0` before comparing.',
+        },
+      },
+      {
+        id: 'blk-stk-8',
+        type: 'keyTakeaways',
+        order: 8,
+        data: {
+          items: [
+            'Stacks process the newest unresolved item first (LIFO) in O(1) per push/pop.',
+            'Always verify stack is empty at the end when checking balanced tokens.',
+            'Monotonic Stacks find Next Greater / Smaller elements in O(N) instead of O(N^2).',
+          ],
+        },
+      },
+      { id: 'blk-stk-9', type: 'practiceProblem', order: 9, data: { title: 'Valid Parentheses', problemSlug: 'valid-parentheses' } },
     ],
   },
   {
@@ -455,33 +737,75 @@ export const DSA_FOUNDATIONS_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] 
     courseId: 'course-dsa-roadmap',
     moduleId: 'mod-dsa-queues',
     topicId: 'topic-dsa-queues',
-    title: 'Queues, Circular Buffers & Deques',
+    title: 'Queues, Circular Buffers & Double-Ended Queues (Deques)',
     slug: 'queues-circular-buffers-deques',
     description:
-      'Process items in strict arrival order (FIFO), avoid O(N) array shifts with circular indexing, and power BFS traversals.',
-    estimatedMinutes: 12,
+      'Master FIFO ticket-line queues from zero—learn why naive array.shift() is O(N), how circular buffers achieve O(1), and how BFS relies on queues.',
+    estimatedMinutes: 16,
     displayOrder: 1,
     status: 'published',
     version: 1,
     contentBlocks: [
-      { id: 'blk-q-1', type: 'heading', order: 1, data: { text: 'First-In, First-Out (FIFO) & Circular Indexing', level: 2 } },
+      { id: 'blk-q-1', type: 'heading', order: 1, data: { text: '1. Real-Life Analogy: Ticket Counter Line (FIFO)', level: 2 } },
       {
         id: 'blk-q-2',
-        type: 'paragraph',
+        type: 'richText',
         order: 2,
         data: {
-          text: 'Calling array.shift() in JavaScript or list.pop(0) in Python shifts every remaining element left in O(N) time. A true queue (linked list or circular buffer using modulo arithmetic (rear + 1) % capacity) supports O(1) enqueue and O(1) dequeue.',
+          paragraphs: [
+            'A Queue works just like a fair ticket line at a movie counter: the first person who joins the line is the first person served — FIFO (First-In, First-Out). New arrivals always enter at the REAR (`enqueue`), and items leave strictly from the FRONT (`dequeue`).',
+            'Important performance warning for newcomers: calling `array.shift()` in JavaScript or `list.pop(0)` in Python deletes index 0 and forces EVERY remaining element to shift one spot left in O(N) time! To achieve true O(1) dequeue, languages use either a Linked-List Queue / `collections.deque` (Python) or a Circular Buffer using `(front + 1) % capacity`.',
+          ],
         },
       },
-      { id: 'blk-q-3', type: 'visualization', order: 3, data: { title: 'FIFO Queue Enqueue & Dequeue Trace', visualizationId: 'vis-dsa-queue' } },
       {
-        id: 'blk-q-4',
+        id: 'blk-q-3',
+        type: 'stepByStep',
+        order: 3,
+        data: {
+          title: 'Dry Run: Print-Job Queue Starting with [Job-1, Job-2]',
+          steps: [
+            'Initial queue front->rear: [Job-1, Job-2].',
+            'Enqueue Job-3 -> joins the rear: [Job-1, Job-2, Job-3].',
+            'Enqueue Job-4 -> joins behind Job-3: [Job-1, Job-2, Job-3, Job-4].',
+            'Dequeue -> Job-1 (the oldest job) leaves from the front! Queue: [Job-2, Job-3, Job-4].',
+            'Dequeue -> Job-2 leaves next -> Queue: [Job-3, Job-4]. Strict fairness preserved!',
+          ],
+        },
+      },
+      { id: 'blk-q-4', type: 'visualization', order: 4, data: { title: 'Interactive Trace: FIFO Queue Enqueue & Dequeue', visualizationId: 'vis-dsa-queue' } },
+      {
+        id: 'blk-q-5',
+        type: 'comparisonTable',
+        order: 5,
+        data: {
+          headers: ['Queue Variant', 'Allowed Operations', 'Time Complexity', 'Where Used'],
+          rows: [
+            { cells: ['Standard Queue', 'Push rear, Pop front', 'O(1)', 'BFS Graph Traversal, Task Workers'] },
+            { cells: ['Circular Buffer', 'Fixed array + % wrap', 'O(1)', 'OS Ring Buffers, Audio/Network Streams'] },
+            { cells: ['Deque (Double-Ended)', 'Push/Pop both ends', 'O(1)', 'Sliding Window Maximum, Palindromes'] },
+            { cells: ['JS array.shift()', 'Shifts N-1 items', 'O(N) (Avoid!)', 'Fine for N < 1000, use index pointer otherwise'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-q-6',
+        type: 'code',
+        order: 6,
+        data: {
+          language: 'python',
+          code: 'from collections import deque\n\nqueue = deque(["Job-1", "Job-2"])\nqueue.append("Job-3")      # O(1) enqueue at rear\nwhile queue:\n    job = queue.popleft()  # O(1) dequeue from front (NOT list.pop(0)!)\n    print("Processing:", job)',
+        },
+      },
+      {
+        id: 'blk-q-7',
         type: 'keyTakeaways',
-        order: 4,
+        order: 7,
         data: {
           items: [
-            'Queues guarantee level-by-level processing in BFS and task schedulers',
-            'Monotonic Deques solve Sliding Window Maximum in O(N) time',
+            'Queues follow strict FIFO (First-In, First-Out) arrival ordering.',
+            'Avoid array.shift() / list.pop(0) inside big loops — use deque or head-index pointer for O(1).',
+            'Queues power Breadth-First Search (BFS) by exploring nodes layer by layer.',
           ],
         },
       },

@@ -159,8 +159,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Binary Trees: Traversals, Depth & Recursive Properties',
     slug: 'binary-trees-and-traversals',
     description:
-      'Understand hierarchical tree structure, compare the four canonical traversals, and compute height, diameter, and LCA.',
-    estimatedMinutes: 24,
+      'Start Trees from zero—understand folders & org-charts analogy, Preorder/Inorder/Postorder/Level-Order in plain English, and tree recursion.',
+    estimatedMinutes: 25,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -169,7 +169,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-tree-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Tree Terminology & The Four Canonical Traversals' },
+        data: { text: '1. From Zero: What Is a Tree? (Folder Hierarchy Analogy)' },
       },
       {
         id: 'blk-tree-2',
@@ -177,33 +177,59 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'A Binary Tree is a connected acyclic graph rooted at a single node where each node holds up to two children: left and right. Because every subtree is itself a valid binary tree, almost every tree algorithm breaks cleanly into left-subtree and right-subtree subproblems.',
-            'Traversal order defines when a node is processed relative to its children: Preorder (Root-Left-Right) is ideal for cloning/serializing; Inorder (Left-Root-Right) yields sorted order in BSTs; Postorder (Left-Right-Root) computes bottom-up values like height or subtree sum; Level-Order (BFS) finds shortest root-to-leaf distance.',
+            'Unlike arrays or linked lists that sit in a single straight line, a Tree branches downward like your laptop folders or a family org chart: ONE top Root node splits into Left and Right child nodes, which split into their own children until reaching Leaf nodes (nodes with zero children).',
+            'Magic superpower of Binary Trees: every Left subtree and Right subtree is ITSELF a smaller Binary Tree! So 90% of tree problems dissolve into two lines: ask Left child for its answer, ask Right child for its answer, and combine them at Root.',
           ],
         },
       },
       {
         id: 'blk-tree-3',
-        type: 'visualization',
+        type: 'comparisonTable',
         order: 3,
+        data: {
+          headers: ['Traversal', 'Visit Order', 'Intuition / When To Use'],
+          rows: [
+            { cells: ['Preorder (DFS)', 'Root -> Left -> Right', 'Copy/serialize a tree top-down from root first'] },
+            { cells: ['Inorder (DFS)', 'Left -> Root -> Right', 'Reads a Binary Search Tree in ascending sorted order!'] },
+            { cells: ['Postorder (DFS)', 'Left -> Right -> Root', 'Bottom-up math: height, subtree size, safe deletion'] },
+            { cells: ['Level-Order (BFS)', 'Top level -> bottom via Queue', 'Shortest depth to a leaf, right-side view'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-tree-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: Binary Tree DFS Preorder Traversal',
           visualizationId: 'vis-dsa-tree-dfs',
         },
       },
       {
-        id: 'blk-tree-4',
+        id: 'blk-tree-5',
         type: 'code',
-        order: 4,
+        order: 5,
         data: {
           language: 'typescript',
-          code: 'function maxDepth(root: TreeNode | null): number {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}',
+          code: 'function maxDepth(root: TreeNode | null): number {\n  // Base case: empty tree has depth 0\n  if (!root) return 0;\n  // Ask left and right subtrees, then add 1 for current root\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}',
         },
       },
       {
-        id: 'blk-tree-5',
+        id: 'blk-tree-6',
+        type: 'keyTakeaways',
+        order: 6,
+        data: {
+          items: [
+            'Always handle `if (!root) return ...` as the very first line of tree recursion.',
+            'DFS (Pre/In/Postorder) uses recursion stack; Level-Order BFS uses a FIFO Queue.',
+            'Time complexity of visiting every node once is O(N); Space is O(Height) — O(log N) balanced, O(N) skewed.',
+          ],
+        },
+      },
+      {
+        id: 'blk-tree-7',
         type: 'practiceProblem',
-        order: 5,
+        order: 7,
         data: {
           title: 'Practice Problem: Invert Binary Tree',
           problemSlug: 'invert-binary-tree',
@@ -219,8 +245,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Binary Search Trees: Ordering Invariant & Operations',
     slug: 'binary-search-trees',
     description:
-      'Maintain strict left < root < right invariants, analyze balanced vs skewed height, and validate BST bounds cleanly.',
-    estimatedMinutes: 20,
+      'Learn BSTs from scratch—how comparing values cuts search work in half on every step, and the #1 global bound mistake beginners make.',
+    estimatedMinutes: 22,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -229,7 +255,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-bst-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. The Global BST Invariant' },
+        data: { text: '1. From Zero: A Sorted Tree Built for Fast Searching' },
       },
       {
         id: 'blk-bst-2',
@@ -237,37 +263,50 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'A Binary Search Tree requires EVERY node in the left subtree to be strictly smaller than the root, and EVERY node in the right subtree to be strictly larger—not just the immediate children.',
-            'Balanced BSTs (AVL, Red-Black) guarantee height h = O(log N), making search, insert, predecessor, and range queries O(log N). Unbalanced sequential inserts degenerate into a linked list with O(N) height.',
+            'A Binary Search Tree (BST) follows one strict ordering law at every node: ALL values in the Left subtree are smaller than the node, and ALL values in the Right subtree are larger.',
+            'Think of it like Binary Search baked directly into a tree: at root 20 searching for 25, since 25 > 20 you immediately throw away the ENTIRE left half and move right to 30! On a balanced tree of 1,000,000 items, lookup/insert takes ~20 hops O(log N).',
           ],
         },
       },
       {
         id: 'blk-bst-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'Dry Run: Search for Key = 25 Starting at Root 20',
+          steps: [
+            'At root 20: 25 > 20 -> cannot possibly exist anywhere on the left! Go right to 30.',
+            'At node 30: 25 < 30 -> take the left branch.',
+            'Arrive at 25 == target -> Found in 3 comparisons!',
+          ],
+        },
+      },
+      {
+        id: 'blk-bst-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: BST Guided Search for Key = 25',
           visualizationId: 'vis-dsa-bst',
         },
       },
       {
-        id: 'blk-bst-4',
+        id: 'blk-bst-5',
         type: 'code',
-        order: 4,
+        order: 5,
         data: {
           language: 'python',
-          code: 'def is_valid_bst(node, low=float("-inf"), high=float("inf")) -> bool:\n    if not node:\n        return True\n    if not (low < node.val < high):\n        return False\n    return is_valid_bst(node.left, low, node.val) and is_valid_bst(node.right, node.val, high)',
+          code: 'def is_valid_bst(node, low=float("-inf"), high=float("inf")) -> bool:\n    if not node:\n        return True\n    # Current node MUST lie inside ancestor bounds (low, high)\n    if not (low < node.val < high):\n        return False\n    return is_valid_bst(node.left, low, node.val) and is_valid_bst(node.right, node.val, high)',
         },
       },
       {
-        id: 'blk-bst-5',
+        id: 'blk-bst-6',
         type: 'callout',
-        order: 5,
+        order: 6,
         data: {
           variant: 'warning',
-          title: 'Common BST Validation Bug',
-          text: 'Never check only node.left.val < node.val < node.right.val! Pass [low, high] ancestor bounds down the recursion so deep grandchildren cannot violate ancestor ordering.',
+          title: 'Beginner Trap: Checking Only Immediate Children!',
+          text: 'Suppose root is 20, right child is 30, and 30’s left child is 15. Even though 15 < 30 looks valid locally, 15 is on 20’s RIGHT side so it breaks the BST! Always pass `(low, high)` ancestor ranges down recursion.',
         },
       },
     ],
@@ -280,8 +319,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Heaps & Priority Queues: Sift-Up, Heapify & Top-K',
     slug: 'heaps-and-priority-queues',
     description:
-      'Store a complete binary heap inside a flat array, bubble elements via sift-up/sift-down in O(log N), and solve streaming Top-K.',
-    estimatedMinutes: 22,
+      'Learn Priority Queues from zero—hospital ER triage analogy, why heaps live inside flat arrays with (2i+1, 2i+2) math, and Top-K streams.',
+    estimatedMinutes: 24,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -290,7 +329,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-heap-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Complete Binary Tree Inside a Compact Array' },
+        data: { text: '1. From Zero: Hospital ER Triage vs Regular Line' },
       },
       {
         id: 'blk-heap-2',
@@ -298,24 +337,38 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'A Binary Heap is stored contiguously in an array with zero pointer overhead: for node at index i, its parent lives at floor((i - 1) / 2), left child at 2i + 1, and right child at 2i + 2.',
-            'In a Max-Heap, every parent >= its children, so the global maximum is always at index 0 in O(1) peek time. Inserting appends at the end and sifts upward in O(log N); popping swaps root with the last leaf and sifts downward.',
+            'A normal Queue serves people strictly by arrival time. A Priority Queue (implemented by a Heap) works like a hospital Emergency Room: the highest-urgency patient is ALWAYS treated next, even if they walked in last!',
+            'Clever trick: a Binary Heap is conceptually a complete binary tree, yet stored inside a tiny flat array with ZERO pointers! At index `i`: Parent sits at `floor((i - 1) / 2)`, Left child at `2*i + 1`, and Right child at `2*i + 2`. In a Max-Heap, index 0 always holds the largest value for O(1) peek!',
           ],
         },
       },
       {
         id: 'blk-heap-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'Dry Run: Push 50 Into Max-Heap [45, 30, 35, 10, 20]',
+          steps: [
+            'Append 50 at the end -> index 5. Heap: [45, 30, 35, 10, 20, 50].',
+            'Find parent of index 5: floor((5 - 1)/2) = index 2 (value 35).',
+            'Since 50 > 35, swap index 5 and 2 -> 50 climbs up to index 2!',
+            'Compare with new parent index 0 (value 45): 50 > 45 -> swap! 50 becomes the new Max root in O(log N)!',
+          ],
+        },
+      },
+      {
+        id: 'blk-heap-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: Max-Heap Insert 50 & Sift-Up',
           visualizationId: 'vis-dsa-heap',
         },
       },
       {
-        id: 'blk-heap-4',
+        id: 'blk-heap-5',
         type: 'comparisonTable',
-        order: 4,
+        order: 5,
         data: {
           headers: ['Operation', 'Time Complexity', 'Notes'],
           rows: [
@@ -327,13 +380,13 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         },
       },
       {
-        id: 'blk-heap-5',
+        id: 'blk-heap-6',
         type: 'keyTakeaways',
-        order: 5,
+        order: 6,
         data: {
           items: [
-            'To keep the K LARGEST items from a stream, maintain a MIN-Heap of size K and evict root whenever size > K.',
-            'Two-Heaps pattern (Max-Heap for lower half + Min-Heap for upper half) tracks running median in O(log N).',
+            'Counter-intuitive rule: to find the K LARGEST elements, use a MIN-Heap of size K and kick out the smallest!',
+            'Heaps do NOT sort the whole array — they only guarantee the min/max at root and parent >= child order.',
           ],
         },
       },
@@ -347,8 +400,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Graphs, BFS Shortest Paths, DFS & Topological Sort',
     slug: 'graph-traversal-bfs-dfs',
     description:
-      'Model real-world networks with adjacency lists, traverse safely with visited sets, and compute shortest unweighted distances.',
-    estimatedMinutes: 26,
+      'Learn Graphs from zero—Google Maps & social network analogy, Adjacency Lists, ripple-wave BFS shortest path, DFS, and cycle safety.',
+    estimatedMinutes: 28,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -357,7 +410,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-gr-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Adjacency Lists vs Matrices & Cycle Safety' },
+        data: { text: '1. From Zero: Cities & Roads (Nodes + Edges)' },
       },
       {
         id: 'blk-gr-2',
@@ -365,47 +418,62 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'Sparse real-world graphs (social networks, road maps, dependency DAGs) use Adjacency Lists costing O(V + E) memory, whereas dense matrices cost O(V^2).',
-            'Because graphs contain cycles, always mark nodes visited BEFORE or IMMEDIATELY UPON pushing/enqueuing to prevent duplicate queue entries and infinite loops.',
+            'Think of Google Maps or Instagram followers: cities/users are Vertices (Nodes), and roads/follows are Edges connecting them. Unlike a tree, graphs can have loops (cycles) and multiple paths between two places!',
+            'To explore a graph safely without walking in circles forever, maintain a `seen` (visited) Set. Breadth-First Search (BFS) uses a Queue to expand outward like ripples on water (all 1-hop neighbors first, then 2-hop, then 3-hop) — guaranteeing the shortest hop path!',
           ],
         },
       },
       {
         id: 'blk-gr-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'Dry Run: Shortest Hops From A to F Using BFS Queue',
+          steps: [
+            'Mark A as visited (distance 0) and enqueue [A].',
+            'Dequeue A: discover unvisited neighbors B (d=1) and C (d=1). Queue: [B, C].',
+            'Dequeue B: discover D (d=2) and E (d=2). Queue: [C, D, E].',
+            'Dequeue C: neighbor E is ALREADY in seen -> skip so we never double-visit!',
+            'Dequeue D: discover target F at d=3! Shortest path A -> B -> D -> F takes 3 hops.',
+          ],
+        },
+      },
+      {
+        id: 'blk-gr-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: Complete 6-Node Graph BFS with Queue State',
           visualizationId: 'vis-graph-bfs',
         },
       },
       {
-        id: 'blk-gr-4',
-        type: 'code',
-        order: 4,
-        data: {
-          language: 'python',
-          code: 'from collections import deque\n\ndef bfs(start, adj):\n    q, seen, dist = deque([start]), {start}, {start: 0}\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if v not in seen:\n                seen.add(v)\n                dist[v] = dist[u] + 1\n                q.append(v)\n    return dist',
-        },
-      },
-      {
         id: 'blk-gr-5',
-        type: 'comparisonTable',
+        type: 'code',
         order: 5,
         data: {
-          headers: ['Algorithm', 'Graph Type', 'Time', 'Primary Purpose'],
-          rows: [
-            { cells: ['BFS', 'Unweighted', 'O(V + E)', 'Shortest path by hop count, level exploration'] },
-            { cells: ['DFS', 'Directed / Undirected', 'O(V + E)', 'Connected components, cycle detection, bridges'] },
-            { cells: ['Kahn Topological Sort', 'DAG', 'O(V + E)', 'Course prerequisites, build order'] },
-            { cells: ['Dijkstra', 'Non-negative weights', 'O((V+E) log V)', 'Weighted shortest path with Min-Heap'] },
-          ],
+          language: 'python',
+          code: 'from collections import deque\n\ndef bfs(start, adj):\n    q = deque([start])\n    seen = {start}       # Mark visited IMMEDIATELY on enqueue!\n    dist = {start: 0}\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if v not in seen:\n                seen.add(v)\n                dist[v] = dist[u] + 1\n                q.append(v)\n    return dist',
         },
       },
       {
         id: 'blk-gr-6',
-        type: 'practiceProblem',
+        type: 'comparisonTable',
         order: 6,
+        data: {
+          headers: ['Algorithm', 'Graph Type', 'Time', 'Primary Purpose'],
+          rows: [
+            { cells: ['BFS', 'Unweighted', 'O(V + E)', 'Shortest path by hop count, level exploration'] },
+            { cells: ['DFS', 'Directed / Undirected', 'O(V + E)', 'Connected components, cycle detection, topological DFS'] },
+            { cells: ['Kahn Topological Sort', 'DAG (Directed Acyclic)', 'O(V + E)', 'Course prerequisites, build dependencies'] },
+            { cells: ['Dijkstra', 'Non-negative weights', 'O((V+E) log V)', 'Shortest weighted road distance with Min-Heap'] },
+          ],
+        },
+      },
+      {
+        id: 'blk-gr-7',
+        type: 'practiceProblem',
+        order: 7,
         data: {
           title: 'Practice Problem: Shortest Path via BFS',
           problemSlug: 'bfs-shortest-path',
@@ -421,8 +489,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Greedy Choice Property & Interval Scheduling',
     slug: 'greedy-algorithms',
     description:
-      'Learn when locally optimal decisions yield global optimality—and when greedy fails and requires Dynamic Programming.',
-    estimatedMinutes: 18,
+      'Understand Greedy thinking from zero—why grabbing the earliest-ending meeting works, and a counterexample showing when Greedy fails.',
+    estimatedMinutes: 20,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -431,7 +499,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-grd-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Sort First, Pick Greedily, Prove by Exchange' },
+        data: { text: '1. From Zero: When Does Grabbing the Best Now Win Globally?' },
       },
       {
         id: 'blk-grd-2',
@@ -439,8 +507,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'A Greedy algorithm commits to the best immediate choice without reconsidering past decisions. Unlike DP, it takes a single straight path in O(N log N) or O(N) time.',
-            'Classic Activity Selection asks for the maximum non-overlapping meetings. Sorting by EARLIEST END TIME leaves maximum remaining time for future meetings—proven optimal via an exchange argument.',
+            'Suppose you have 5 meetings today and want to attend as many non-overlapping meetings as possible. Should you pick the shortest meeting or the earliest-starting meeting? Neither! Picking the meeting that ENDS EARLIEST frees up your calendar as early as possible for every meeting after it.',
+            'Greedy algorithms sort choices smartly first, then take one straight O(N) pass making the locally best choice without ever backtracking.',
           ],
         },
       },
@@ -455,17 +523,27 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
       },
       {
         id: 'blk-grd-4',
-        type: 'code',
+        type: 'callout',
         order: 4,
         data: {
-          language: 'javascript',
-          code: 'function maxNonOverlapping(intervals) {\n  intervals.sort((a, b) => a[1] - b[1]);\n  let count = 0, lastEnd = -Infinity;\n  for (const [start, end] of intervals) {\n    if (start >= lastEnd) { count++; lastEnd = end; }\n  }\n  return count;\n}',
+          variant: 'warning',
+          title: 'Critical Check: Greedy Does NOT Always Work!',
+          text: 'For Coin Change with coins [1, 3, 4] making target 6: Greedy picks 4 + 1 + 1 (3 coins), whereas optimal is 3 + 3 (2 coins)! Always test a counterexample — if local choice can block better combos, switch to Dynamic Programming.',
         },
       },
       {
         id: 'blk-grd-5',
-        type: 'practiceProblem',
+        type: 'code',
         order: 5,
+        data: {
+          language: 'javascript',
+          code: 'function maxNonOverlapping(intervals) {\n  // Sort strictly by END time ascending\n  intervals.sort((a, b) => a[1] - b[1]);\n  let count = 0;\n  let lastEnd = -Infinity;\n  for (const [start, end] of intervals) {\n    if (start >= lastEnd) {\n      count++;\n      lastEnd = end;\n    }\n  }\n  return count;\n}',
+        },
+      },
+      {
+        id: 'blk-grd-6',
+        type: 'practiceProblem',
+        order: 6,
         data: {
           title: 'Practice Problem: Merge Intervals',
           problemSlug: 'merge-intervals',
@@ -481,7 +559,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Dynamic Programming: Memoization, Tabulation & Knapsack',
     slug: 'dynamic-programming-fundamentals',
     description:
-      'Turn exponential brute-force recursion into polynomial-time DP tables by identifying state, transitions, and base cases.',
+      'Demystify Dynamic Programming from zero—"remembering answers you already solved" vs naive recursion, 0/1 Knapsack intuition, and 2D tables.',
     estimatedMinutes: 30,
     displayOrder: 1,
     status: 'published',
@@ -491,44 +569,55 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-dp-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. The 4-Step Dynamic Programming Framework' },
+        data: { text: '1. From Zero: DP Is Just Recursion With a Notebook!' },
       },
       {
         id: 'blk-dp-2',
-        type: 'stepByStep',
+        type: 'richText',
         order: 2,
         data: {
-          title: 'Systematic DP Problem Solving',
-          steps: [
-            '1. Define State clearly in plain English (e.g., dp[i][w] = max value using first i items with capacity <= w).',
-            '2. Write the Transition Relation combining smaller solved states (pick item i vs skip item i).',
-            '3. Initialize Base Cases (row 0 = 0 value with 0 items; col 0 = 0 value with 0 capacity).',
-            '4. Compute in Topological Order (bottom-up loop) and compress 2D -> 1D array if only previous row is needed.',
+          paragraphs: [
+            'If someone asks "What is 1+1+1+1+1?" you count to 5. Then they write "+1" on the end and ask "Now what is it?" You immediately answer "6" because you REMEMBERED 5 — you did not recount from zero!',
+            'That is literally Dynamic Programming (DP): solve each subproblem ONCE, save its answer in a table or map (`memo`), and reuse it instead of repeating exponential recursive trees. Whenever a problem asks for "maximum/minimum value" or "number of ways" and choices overlap, DP turns O(2^N) into O(N * W)!',
           ],
         },
       },
       {
         id: 'blk-dp-3',
-        type: 'visualization',
+        type: 'stepByStep',
         order: 3,
+        data: {
+          title: 'The 4-Step DP Recipe for Beginners',
+          steps: [
+            '1. Define State in plain English: e.g. `dp[i][w]` = best total value using first `i` items with bag limit `w`.',
+            '2. Write the Pick-vs-Skip choice: either SKIP item i (`dp[i-1][w]`) OR TAKE item i if it fits (`value[i] + dp[i-1][w - weight[i]]`), and take `max(...)`.',
+            '3. Fill Base Cases: 0 items or 0 bag capacity always gives value 0.',
+            '4. Loop row by row left to right (Tabulation) so every sub-answer is already ready before you need it.',
+          ],
+        },
+      },
+      {
+        id: 'blk-dp-4',
+        type: 'visualization',
+        order: 4,
         data: {
           title: 'Interactive Trace: 0/1 Knapsack 2D DP Table Fill',
           visualizationId: 'vis-dp-table',
         },
       },
       {
-        id: 'blk-dp-4',
+        id: 'blk-dp-5',
         type: 'code',
-        order: 4,
+        order: 5,
         data: {
           language: 'python',
-          code: 'def knapsack(weights: list[int], values: list[int], cap: int) -> int:\n    n = len(weights)\n    dp = [[0] * (cap + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        w_i, v_i = weights[i - 1], values[i - 1]\n        for w in range(1, cap + 1):\n            dp[i][w] = dp[i - 1][w]\n            if w >= w_i:\n                dp[i][w] = max(dp[i][w], v_i + dp[i - 1][w - w_i])\n    return dp[n][cap]',
+          code: 'def knapsack(weights: list[int], values: list[int], cap: int) -> int:\n    n = len(weights)\n    dp = [[0] * (cap + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        w_i, v_i = weights[i - 1], values[i - 1]\n        for w in range(1, cap + 1):\n            dp[i][w] = dp[i - 1][w]  # Option 1: Skip item i\n            if w >= w_i:\n                dp[i][w] = max(dp[i][w], v_i + dp[i - 1][w - w_i])  # Option 2: Take item i\n    return dp[n][cap]',
         },
       },
       {
-        id: 'blk-dp-5',
+        id: 'blk-dp-6',
         type: 'practiceProblem',
-        order: 5,
+        order: 6,
         data: {
           title: 'Practice Problem: Climbing Stairs',
           problemSlug: 'climbing-stairs',
@@ -544,8 +633,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Tries (Prefix Trees): Dictionary Lookup & Autocomplete',
     slug: 'tries-prefix-trees',
     description:
-      'Build compact character trees supporting O(L) word insertion, exact match, and startsWith prefix queries.',
-    estimatedMinutes: 18,
+      'Understand Prefix Trees from zero—why search-bar autocomplete uses Tries instead of Hash Maps, step-by-step word insertion, and code.',
+    estimatedMinutes: 20,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -554,7 +643,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-trie-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Why Tries Outperform Hash Maps on Prefix Queries' },
+        data: { text: '1. From Zero: How Search Bar Autocomplete Works Instantly' },
       },
       {
         id: 'blk-trie-2',
@@ -562,8 +651,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'A Hash Set answers "is cat in the dictionary?" in O(L) time, but cannot efficiently list all words starting with "ca" without scanning every stored word.',
-            'A Trie merges shared prefixes along root-to-node paths: "cat", "car", and "cart" share the single path root -> c -> a, storing an isWord boolean marker at terminal nodes.',
+            'When you type "ca" into a search bar, how does it suggest "cat", "car", and "cart" in milliseconds across millions of words? A HashSet can check whether exact word "ca" exists, but cannot jump straight to all words STARTING with "ca"!',
+            'A Trie (pronounced "try") stores words character by character along a tree path: "cat" and "car" SHARE the exact same path `root -> c -> a`, only branching at `t` vs `r`! Each node keeps a tiny `isEnd` flag telling us whether a complete dictionary word ends here.',
           ],
         },
       },
@@ -572,7 +661,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         type: 'visualization',
         order: 3,
         data: {
-          title: 'Interactive Trace: Inserting "cat" & Searching Prefix "ca"',
+          title: 'Interactive Trace: Inserting "cat" & Sharing Prefix "ca" for "car"',
           visualizationId: 'vis-dsa-trie',
         },
       },
@@ -582,7 +671,18 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 4,
         data: {
           language: 'java',
-          code: 'class TrieNode {\n  TrieNode[] next = new TrieNode[26];\n  boolean isEnd = false;\n}\nvoid insert(TrieNode root, String word) {\n  TrieNode cur = root;\n  for (char c : word.toCharArray()) {\n    if (cur.next[c - \'a\'] == null) cur.next[c - \'a\'] = new TrieNode();\n    cur = cur.next[c - \'a\'];\n  }\n  cur.isEnd = true;\n}',
+          code: 'class TrieNode {\n  TrieNode[] next = new TrieNode[26];\n  boolean isEnd = false; // Marks whether a complete word ends here\n}\nvoid insert(TrieNode root, String word) {\n  TrieNode cur = root;\n  for (char c : word.toCharArray()) {\n    int idx = c - \'a\';\n    if (cur.next[idx] == null) cur.next[idx] = new TrieNode();\n    cur = cur.next[idx];\n  }\n  cur.isEnd = true;\n}',
+        },
+      },
+      {
+        id: 'blk-trie-5',
+        type: 'keyTakeaways',
+        order: 5,
+        data: {
+          items: [
+            'Insert, search, and startsWith all run in O(L) where L is word length — independent of dictionary size!',
+            'Always set `cur.isEnd = true` at the final character so prefixes like "ca" are not mistaken for full words unless inserted.',
+          ],
         },
       },
     ],
@@ -595,8 +695,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
     title: 'Disjoint Set Union (Union-Find) & Segment Trees',
     slug: 'union-find-and-segment-trees',
     description:
-      'Solve dynamic connectivity with O(alpha(N)) Union-Find and range sum/min queries with mutable Segment Trees.',
-    estimatedMinutes: 25,
+      'Demystify advanced interview structures—Friend Groups (Union-Find with path compression) and Mutable Range Sum queries (Segment Trees).',
+    estimatedMinutes: 26,
     displayOrder: 1,
     status: 'published',
     version: 1,
@@ -605,7 +705,7 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         id: 'blk-adv-1',
         type: 'heading',
         order: 1,
-        data: { text: '1. Union-Find & Segment Trees at a Glance' },
+        data: { text: '1. From Zero: Two Superpowers for Dynamic Queries' },
       },
       {
         id: 'blk-adv-2',
@@ -613,8 +713,8 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 2,
         data: {
           paragraphs: [
-            'Disjoint Set Union (DSU) maintains dynamic connected components via two operations: find(x) (with Path Compression flattening parent pointers directly toward root) and union(x, y) (with Union by Rank/Size attaching the shallower tree under the taller root). Combined, they run in amortized O(alpha(N)) <= 5 operations.',
-            'Segment Trees divide an array [0..N-1] recursively into midpoint halves so point updates and range aggregates (sum, min, max, GCD) both run in O(log N)—unlike Prefix Sums which take O(N) per point update.',
+            '**Disjoint Set Union (Union-Find)** answers "Are Alice and Bob in the same friend circle?" in virtually O(1) time even while new friendships keep forming! Every group elects one team leader (`parent[x]`). Path Compression flattens everyone to point straight at their team leader on `find()`, and Union by Size attaches the smaller group under the bigger leader.',
+            '**Segment Trees** solve a classic array limitation: Prefix Sums answer Range Sum `[L..R]` in O(1), but if you UPDATE one number `arr[i] = val`, you must rebuild O(N) prefix sums! A Segment Tree caches sums of halves `[0..3]`, `[0..1]`, `[2..3]` in a binary tree so BOTH updates and range queries finish in O(log N)!',
           ],
         },
       },
@@ -633,7 +733,18 @@ export const DSA_NONLINEAR_LESSONS: Omit<Lesson, 'createdAt' | 'updatedAt'>[] = 
         order: 4,
         data: {
           language: 'cpp',
-          code: 'int find(int x, vector<int>& p) {\n  return p[x] == x ? x : p[x] = find(p[x], p); // Path compression\n}\nbool unite(int a, int b, vector<int>& p, vector<int>& sz) {\n  a = find(a, p); b = find(b, p);\n  if (a == b) return false;\n  if (sz[a] < sz[b]) swap(a, b);\n  p[b] = a; sz[a] += sz[b];\n  return true;\n}',
+          code: 'int find(int x, vector<int>& parent) {\n  // Path Compression: flatten directly to the root leader!\n  return parent[x] == x ? x : parent[x] = find(parent[x], parent);\n}\nbool unite(int a, int b, vector<int>& parent, vector<int>& sz) {\n  a = find(a, parent); b = find(b, parent);\n  if (a == b) return false; // Already connected (cycle detected!)\n  if (sz[a] < sz[b]) swap(a, b);\n  parent[b] = a;\n  sz[a] += sz[b];\n  return true;\n}',
+        },
+      },
+      {
+        id: 'blk-adv-5',
+        type: 'keyTakeaways',
+        order: 5,
+        data: {
+          items: [
+            'Use Union-Find for dynamic connectivity, Kruskal’s MST, and undirected cycle detection in O(alpha(N)).',
+            'Use Segment Trees whenever a problem mixes BOTH frequent array updates AND range queries (sum/min/max).',
+          ],
         },
       },
     ],
