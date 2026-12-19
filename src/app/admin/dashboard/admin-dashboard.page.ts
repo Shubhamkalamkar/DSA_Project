@@ -37,6 +37,7 @@ import { AdminCmsService } from '../services/admin-cms.service';
           <div class="av-head-actions">
             <ion-button size="small" routerLink="/admin/categories">Manage Categories</ion-button>
             <ion-button size="small" routerLink="/admin/courses">Manage Courses</ion-button>
+            <ion-button size="small" routerLink="/admin/problems">Manage Problems</ion-button>
             @if (auth.hasPermission('content:publish')) {
               <ion-button
                 size="small"

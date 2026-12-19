@@ -40,7 +40,10 @@ import { VisualizationPlayerComponent } from '../../visualization-engine/event-p
             <article class="av-card av-prob-spec">
               <div class="av-prob-head">
                 <div>
-                  <span class="av-pill">{{ problem()!.difficulty }}</span>
+                  <a routerLink="/practice" class="av-back-problems">← All Problems</a>
+                  <span [class]="'av-pill av-pill-' + problem()!.difficulty">
+                    {{ difficultyLabel(problem()!.difficulty) }}
+                  </span>
                   <h1>{{ problem()!.title }}</h1>
                 </div>
                 <ion-button size="small" fill="outline" (click)="toggleBookmark()">
@@ -133,6 +136,15 @@ import { VisualizationPlayerComponent } from '../../visualization-engine/event-p
 
     .av-prob-head h1 {
       margin: 0.35rem 0 0;
+    }
+
+    .av-back-problems {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ion-color-primary-tint);
+      text-decoration: none;
     }
 
     .av-pill {
@@ -251,6 +263,19 @@ export class ProblemDetailPage {
     const starter = this.problem()?.starterCode?.[this.selectedLanguage()];
     return starter ?? `// Write your ${this.selectedLanguage()} solution here`;
   });
+
+  protected difficultyLabel(level: string): string {
+    switch (level) {
+      case 'beginner':
+        return 'Easy';
+      case 'intermediate':
+        return 'Medium';
+      case 'advanced':
+        return 'Hard';
+      default:
+        return level;
+    }
+  }
 
   protected onLanguageChange(event: Event): void {
     const select = event.target as HTMLSelectElement | null;

@@ -43,6 +43,14 @@ import { AuthService } from '../../core/auth';
       >
         Visualizations
       </ion-button>
+      <ion-button
+        size="small"
+        fill="clear"
+        routerLink="/admin/problems"
+        routerLinkActive="av-admin-active"
+      >
+        Problems
+      </ion-button>
       @if (auth.hasPermission('audit:read')) {
         <ion-button
           size="small"

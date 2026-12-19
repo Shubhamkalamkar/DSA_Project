@@ -126,7 +126,10 @@ describe('AdminCmsService', () => {
         { provide: LessonRepository, useValue: { listByTopic: () => of([]) } },
         { provide: VisualizationRepository, useValue: { save: async (v: unknown) => v } },
         { provide: QuizRepository, useValue: { saveQuiz: async (q: unknown) => q } },
-        { provide: ProblemRepository, useValue: { save: async (p: unknown) => p } },
+        {
+          provide: ProblemRepository,
+          useValue: { listProblems: () => of([]), save: async (p: unknown) => p },
+        },
         { provide: ProgressRepository, useValue: {} },
         { provide: BookmarkRepository, useValue: {} },
         {

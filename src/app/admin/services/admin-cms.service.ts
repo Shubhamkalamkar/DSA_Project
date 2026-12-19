@@ -4,6 +4,7 @@ import { AuthService } from '../../core/auth';
 import {
   AuditLog,
   Category,
+  CodingProblem,
   ContentStatus,
   Course,
   CourseModule,
@@ -18,6 +19,7 @@ import {
   CourseRepository,
   LessonRepository,
   ModuleRepository,
+  ProblemRepository,
   TopicRepository,
   VisualizationRepository,
 } from '../../core/repositories';
@@ -35,6 +37,7 @@ export class AdminCmsService {
   private readonly topics = inject(TopicRepository);
   private readonly lessons = inject(LessonRepository);
   private readonly visualizations = inject(VisualizationRepository);
+  private readonly problems = inject(ProblemRepository);
   private readonly auditLogs = inject(AuditLogRepository);
   private readonly validator = inject(ContentValidatorService);
   private readonly seedService = inject(CatalogSeedService);
@@ -46,6 +49,10 @@ export class AdminCmsService {
 
   listAllCourses(): Observable<Course[]> {
     return this.courses.listCourses();
+  }
+
+  listAllProblems(): Observable<CodingProblem[]> {
+    return this.problems.listProblems();
   }
 
   getCourseById(courseId: string): Observable<Course | null> {
@@ -308,6 +315,28 @@ export class AdminCmsService {
       entityType: 'visualization',
       entityId: saved.id,
       metadata: { rendererType: saved.rendererType, status: saved.status },
+    });
+    return saved;
+  }
+
+  async saveProblem(problem: CodingProblem): Promise<CodingProblem> {
+    const actorId = this.requirePermission(
+      problem.status === 'published' ? 'content:publish' : 'content:edit_draft',
+    );
+    if (!problem.title.trim() || !problem.slug.trim() || !problem.description.trim()) {
+      throw new Error('Problem title, slug, and description are required.');
+    }
+    if (!problem.examples || problem.examples.length === 0) {
+      throw new Error('Add at least one sample input/output example.');
+    }
+
+    const saved = await this.problems.save(problem);
+    await this.auditLogs.append({
+      actorId,
+      action: 'save_problem',
+      entityType: 'problem',
+      entityId: saved.id,
+      metadata: { difficulty: saved.difficulty, status: saved.status },
     });
     return saved;
   }

@@ -130,6 +130,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'admin/problems',
+    canActivate: [authGuard, roleGuard(ADMIN_PANEL_ROLES)],
+    loadComponent: () =>
+      import('./admin/problems/admin-problems.page').then(
+        (m) => m.AdminProblemsPage,
+      ),
+  },
+  {
     path: 'admin/audit-logs',
     canActivate: [authGuard, permissionGuard('audit:read')],
     loadComponent: () =>
